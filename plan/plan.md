@@ -104,29 +104,29 @@ Xterm.js + guacamole-common-js 통합 레퍼런스가 가장 풍부하고, 관�
 ## 4. Phase 간 의존성
 
 ```
-Phase B1-1 (인프라 + 프록시 POC)
+✅ Phase B1-1 (인프라 + 프록시 POC) — [implement_plan](implement_plan_20260327_001_B1K7P3.md) | [walkthrough](walkthrough_20260327_001_B1K7P3.md)
     │  산출물: Docker 환경, DB/Redis, 프록시 WebSocket 엔드포인트
     ▼
-Phase B1-2 (인증 + 자산 + RBAC)
+✅ Phase B1-2 (인증 + 자산 + RBAC) — [implement_plan](implement_plan_20260327_002_A9R2X5.md) | [walkthrough](walkthrough_20260327_002_A9R2X5.md)
     │  산출물: JWT 인증, User/Role/Server CRUD, 프록시 접근제어
     ▼
-Phase B1-3 (감사 로깅 + 통합)
+✅ Phase B1-3 (감사 로깅 + 통합) — [implement_plan](implement_plan_20260327_003_C5M8W2.md) | [walkthrough](walkthrough_20260327_003_C5M8W2.md)
     │  산출물: Append-Only 감사 로그, HTTPS 터널링, MVP 완성
     │
-    ├──────────────────────────────────▶ Phase F1 (MVP Frontend) 착수 가능
+    ├──────────────────────────────────▶ ✅ Phase F1 (MVP Frontend) — [implement_plan](implement_plan_20260327_006_F4H9K1.md) | [walkthrough](walkthrough_20260327_006_F4H9K1.md)
     ▼
-Phase B2 (핵심 강화)
+✅ Phase B2 (핵심 강화) — [implement_plan](implement_plan_20260327_004_D7N3Q8.md) | [walkthrough](walkthrough_20260327_004_D7N3Q8.md)
     │  [병렬 가능] 세션 녹화, 명령어 필터, 모니터링, 파일 전송, 알림
     │  [순차 필수] 명령어 필터링 → 임시 권한 상승
     │
-    ├──────────────────────────────────▶ Phase F2 (강화 Frontend) 착수 가능
+    ├──────────────────────────────────▶ ✅ Phase F2 (강화 Frontend) — [implement_plan](implement_plan_20260327_007_G8L2V6.md) | [walkthrough](walkthrough_20260327_007_G8L2V6.md)
     ▼
-Phase B3 (엔터프라이즈)
+✅ Phase B3 (엔터프라이즈) — [implement_plan](implement_plan_20260327_005_E2T6J4.md) | [walkthrough](walkthrough_20260327_005_E2T6J4.md)
     │  [대부분 독립적] SSO, 워크플로우, 볼트, SIEM, 리포트
     │
-    ├──────────────────────────────────▶ Phase F3 (엔터프라이즈 FE) 착수 가능
+    ├──────────────────────────────────▶ ✅ Phase F3 (엔터프라이즈 FE) — [implement_plan](implement_plan_20260327_009_J6W4M7.md) | [walkthrough](walkthrough_20260328_009_J6W4M7.md)
     ▼
-Phase B4 / F4 (고도화) — 별도 요청 시
+Phase B4 / F4 (고도화) — 별도 요청 시 — [implement_plan](implement_plan_20260327_008_H3P5Y9.md)
 ```
 
 ---

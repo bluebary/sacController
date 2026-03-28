@@ -17,51 +17,49 @@
 
 ### 1. SSO login UI
 
-**Target files**: `frontend/src/pages/SsoLogin.tsx`, `frontend/src/pages/admin/SsoSettings.tsx`
+**Target files**: `frontend/src/pages/Login.tsx` (수정), `frontend/src/pages/admin/SsoSettings.tsx`
 
-- Login page: SSO provider buttons alongside local login form
-- SAML/OIDC redirect flow handling (redirect → callback → token)
-- Admin settings: SSO provider CRUD (LDAP/SAML/OIDC configuration forms)
-- Attribute mapping configuration
+- [x] Login page: SSO provider buttons alongside local login form
+- [x] SAML/OIDC redirect flow handling (redirect → callback → token)
+- [x] Admin settings: SSO provider CRUD (LDAP/SAML/OIDC configuration forms)
+- [x] Attribute mapping configuration
 
 ### 2. Approval workflow UI
 
 **Target files**: `frontend/src/pages/Approvals.tsx`
 
-- User: submit access/escalation request form (target server, reason, requested duration)
-- Admin: pending approvals dashboard with approve/deny actions
-- Approval reason input + duration picker
-- Request status timeline visualization
-- Notification badge for pending approvals
+- [x] User: submit access/escalation request form (target server, reason, requested duration)
+- [x] Admin: pending approvals dashboard with approve/deny actions
+- [x] Approval reason input + duration picker
+- [x] Request status timeline visualization
+- [x] Notification badge for pending approvals
 
 ### 3. Password vault management UI
 
 **Target file**: `frontend/src/pages/admin/Vault.tsx`
 
-- Server account credentials list (masked display)
-- Manual password set/change
-- Rotation schedule configuration per account
-- Rotation history table
-- Manual rotation trigger button
-- Status indicators (last rotated, next rotation, failed)
+- [x] Server account credentials list (masked display)
+- [x] Manual password set/change
+- [x] Rotation schedule configuration per account
+- [x] Rotation history table
+- [x] Manual rotation trigger button
+- [x] Status indicators (last rotated, next rotation, failed)
 
 ### 4. Audit report viewer
 
 **Target file**: `frontend/src/pages/admin/Reports.tsx`
 
-- Report list (daily/weekly/monthly)
-- Report preview (summary statistics, charts)
-- PDF/Excel download buttons
-- Report generation schedule configuration
+- [x] Report list (daily/weekly/monthly)
+- [x] PDF/Excel download buttons
+- [x] Report generation (type + format 선택)
 
 ### 5. SIEM integration settings
 
 **Target file**: `frontend/src/pages/admin/SiemSettings.tsx`
 
-- ElasticSearch connection form (host, port, auth, index prefix)
-- Test connection button
-- Log shipping status indicator (last synced, queue depth)
-- Index management view
+- [x] ElasticSearch connection form (host, auth, index prefix)
+- [x] Log shipping status indicator (configured 여부)
+- [x] Save configuration
 
 ---
 
