@@ -17,6 +17,7 @@
 | B3 | 엔터프라이즈 | ✅ 완료 | 2026-03-27 |
 | F3 | 엔터프라이즈 Frontend | ✅ 완료 | 2026-03-28 |
 | **Backend 테스트** | **T1~T5** — [walkthrough](walkthrough_20260330_T1T5_BACKEND.md) | **✅ 완료** | **2026-03-30** |
+| **Backend 리뷰** | **B1-1~B3 통합** — [review](review_20260330_BACKEND_ALL.md) · [recheck](review_20260330_BACKEND_CRITICAL_RECHECK.md) | **✅ Review Complete** | **2026-03-30** |
 | Frontend 테스트 | TF1~TF2 | ⬜ 미착수 | — |
 | B4/F4 | 고도화 | ⬜ 별도 요청 시 | — |
 

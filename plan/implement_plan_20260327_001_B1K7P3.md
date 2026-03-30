@@ -18,7 +18,9 @@
 
 ## Todo List
 
-### 1. Add Phase 1 dependencies to pyproject.toml
+> Status: ✅ COMPLETED 2026-03-27
+
+### 1. ✅ Add Phase 1 dependencies to pyproject.toml
 
 **Target file**: `pyproject.toml`
 

@@ -15,7 +15,7 @@
 
 ## Todo List
 
-### 1. Create AccessLog and CommandLog models
+### ✅ 1. Create AccessLog and CommandLog models
 
 **Target file**: `src/sac/audit/__init__.py`, `src/sac/audit/models.py`
 
@@ -25,7 +25,7 @@ CommandLog: id (auto), session_id (indexed), user_id (FK), server_id (FK), comma
 
 Both tables marked as append-only via PostgreSQL triggers.
 
-### 2. Create Append-Only triggers via Alembic migration
+### ✅ 2. Create Append-Only triggers via Alembic migration
 
 **Target file**: `alembic/versions/xxx_add_audit_tables.py`
 
@@ -44,7 +44,7 @@ CREATE TRIGGER command_logs_no_modify BEFORE UPDATE OR DELETE ON command_logs
   FOR EACH ROW EXECUTE FUNCTION prevent_modify_audit_log();
 ```
 
-### 3. Implement audit service
+### ✅ 3. Implement audit service
 
 **Target file**: `src/sac/audit/service.py`
 
@@ -52,7 +52,7 @@ CREATE TRIGGER command_logs_no_modify BEFORE UPDATE OR DELETE ON command_logs
 - log_command(session_id, user_id, server_id, command)
 - Background task pattern: use FastAPI BackgroundTasks or asyncio.create_task to avoid blocking request flow.
 
-### 4. Implement audit middleware for auth events
+### ✅ 4. Implement audit middleware for auth events
 
 **Target file**: `src/sac/audit/middleware.py`
 
@@ -60,7 +60,7 @@ FastAPI middleware that logs:
 - All login attempts (success/failure) with IP and user_agent
 - All API access attempts that are denied by RBAC/policy
 
-### 5. Integrate command logging into proxy stream
+### ✅ 5. Integrate command logging into proxy stream
 
 **Target files**: `src/sac/proxy/ssh.py`, `src/sac/proxy/telnet.py`
 
@@ -70,7 +70,7 @@ FastAPI middleware that logs:
 - Call audit.log_command() asynchronously
 - Do NOT log for RDP sessions (no command-level capture possible at proxy level)
 
-### 6. Implement idle session timeout
+### ✅ 6. Implement idle session timeout
 
 **Target file**: `src/sac/proxy/session.py` (extend)
 
@@ -80,7 +80,7 @@ FastAPI middleware that logs:
 - If idle > configurable timeout (default 15min): send warning message → wait 60s → force close
 - Log session_end event to AccessLog on timeout
 
-### 7. Configure HTTPS / TLS termination
+### ✅ 7. Configure HTTPS / TLS termination
 
 **Target file**: `docker/nginx.conf` (new), `docker/docker-compose.yml` (update)
 
@@ -91,7 +91,7 @@ Option A (recommended for dev): Nginx reverse proxy container with self-signed c
 
 Option B: Uvicorn with --ssl-keyfile/--ssl-certfile (simpler but less production-ready).
 
-### 8. Configure CORS
+### ✅ 8. Configure CORS
 
 **Target file**: `src/sac/app.py` (modify)
 
@@ -103,7 +103,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, ...)
 
 Add `cors_origins: list[str]` to Settings.
 
-### 9. Implement log query API
+### ✅ 9. Implement log query API
 
 **Target file**: `src/sac/audit/schemas.py`, `src/sac/audit/router.py`
 
@@ -111,7 +111,7 @@ Add `cors_origins: list[str]` to Settings.
 - GET /api/audit/command-logs — filter by session_id, user_id, keyword, date_from, date_to. Paginated.
 - GET /api/audit/sessions — list sessions with metadata. Paginated.
 
-### 10. Add proxy session events to audit log
+### ✅ 10. Add proxy session events to audit log
 
 **Target files**: `src/sac/proxy/ssh.py`, `src/sac/proxy/telnet.py`, `src/sac/proxy/rdp.py`
 
@@ -119,7 +119,7 @@ Log to AccessLog:
 - session_start: when proxy connection established
 - session_end: when connection closed (with reason: user_disconnect, timeout, error, admin_force)
 
-### 11. Write E2E integration tests
+### ✅ 11. Write E2E integration tests
 
 **Target files**:
 ```
@@ -132,7 +132,7 @@ tests/test_e2e/test_full_flow.py
 test_full_flow: login → connect SSH → execute command → verify command log → disconnect → verify session log.
 test_append_only: attempt UPDATE/DELETE on audit tables → expect error.
 
-### 12. Security tests
+### ✅ 12. Security tests
 
 **Target file**: `tests/test_e2e/test_security.py`
 

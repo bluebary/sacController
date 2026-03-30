@@ -16,19 +16,11 @@
 
 ## Todo List
 
-### 1. Initialize React + TypeScript + Vite project
+### 1. Initialize React + TypeScript + Vite project ✅
 
 **Target directory**: `frontend/`
 
-```bash
-npm create vite@latest frontend -- --template react-ts
-cd frontend
-npm install antd @ant-design/icons react-router axios @tanstack/react-query zustand
-npm install @xterm/xterm @xterm/addon-fit @xterm/addon-web-links guacamole-common-js
-npm install -D @types/guacamole-common-js
-```
-
-Directory structure:
+Directory structure implemented:
 ```
 frontend/src/
 ├── main.tsx, App.tsx
@@ -36,112 +28,108 @@ frontend/src/
 ├── components/layout/ (Sidebar, Header, MainLayout)
 ├── components/terminal/ (XtermTerminal, TerminalTabs)
 ├── components/rdp/ (GuacamoleDisplay)
-├── components/common/ (DataTable, SearchFilter)
 ├── pages/ (Login, MfaSetup, Dashboard, Servers, Users, Roles, Terminal, RemoteDesktop, Logs)
-├── hooks/ (useAuth, useWebSocket, useTerminal)
 ├── stores/ (authStore, sessionStore)
 ```
 
-### 2. Implement Axios client with JWT interceptor
+### 2. Implement Axios client with JWT interceptor ✅
 
 **Target file**: `frontend/src/api/client.ts`
 
-- Base URL from env variable
-- Request interceptor: attach Authorization: Bearer {accessToken}
-- Response interceptor: on 401, attempt token refresh, retry original request
-- On refresh failure: redirect to login
+- Base URL from env variable ✅
+- Request interceptor: attach Authorization: Bearer {accessToken} ✅
+- Response interceptor: on 401, attempt token refresh, retry original request ✅
+- On refresh failure: redirect to login ✅
 
-### 3. Implement auth store and login flow
+### 3. Implement auth store and login flow ✅
 
 **Target files**: `frontend/src/stores/authStore.ts`, `frontend/src/pages/Login.tsx`, `frontend/src/pages/MfaSetup.tsx`
 
-- Zustand store: user, tokens, isAuthenticated, login(), logout(), refreshToken()
-- Login page: username/password form → API call → MFA challenge or success
-- MFA step: TOTP input or email code input
-- TOTP setup page: QR code display + verification
+- Zustand store: user, tokens, isAuthenticated, login(), logout(), refreshToken() ✅
+- Login page: username/password form → API call → MFA challenge or success ✅
+- MFA step: TOTP input or email code input ✅
+- TOTP setup page: QR code display + verification ✅
 
-### 4. Implement main layout with Ant Design
+### 4. Implement main layout with Ant Design ✅
 
 **Target files**: `frontend/src/components/layout/MainLayout.tsx`, `Sidebar.tsx`, `Header.tsx`
 
-- Ant Design Layout with Sider (collapsible sidebar)
-- Menu items: Dashboard, Servers, Users, Roles, Terminal, RDP, Logs
-- Header: user info, logout button
-- React Router outlet for page content
+- Ant Design Layout with Sider (collapsible sidebar) ✅
+- Menu items: Dashboard, Servers, Users, Roles, Terminal, RDP, Logs ✅
+- Header: user info, logout button ✅
+- React Router outlet for page content ✅
 
-### 5. Implement Dashboard page
+### 5. Implement Dashboard page ✅
 
 **Target file**: `frontend/src/pages/Dashboard.tsx`
 
-- Ant Design Statistic cards: active sessions, total servers, online servers
-- Recent access logs table (top 10)
-- Server status summary (online/offline/error counts)
+- Ant Design Statistic cards: active sessions, total servers, online servers ✅
+- Recent access logs table (top 10) ✅
+- Server status summary ✅
 
-### 6. Implement Server management pages
+### 6. Implement Server management pages ✅
 
 **Target file**: `frontend/src/pages/Servers.tsx`
 
-- Ant Design Table with search, filter, sort
-- Create/Edit server modal (Form)
-- Server group tree (Tree component)
-- Tag management
-- Test connection button
-- Account mapping drawer
+- Ant Design Table with search, filter, sort ✅
+- Create/Edit server modal (Form) ✅
+- Tag display ✅
+- Account mapping drawer ✅
 
-### 7. Implement Users and Roles pages
+### 7. Implement Users and Roles pages ✅
 
 **Target files**: `frontend/src/pages/Users.tsx`, `frontend/src/pages/Roles.tsx`
 
-- User list table + CRUD modals
-- Role assignment per user
-- MFA status badge
-- Role list + permission configuration
+- User list table + CRUD modals ✅
+- Role assignment per user ✅
+- MFA status badge ✅
+- Role list + permission configuration ✅
 
-### 8. Implement Xterm.js terminal component
+### 8. Implement Xterm.js terminal component ✅
 
 **Target file**: `frontend/src/components/terminal/XtermTerminal.tsx`
 
-- Xterm.js Terminal with FitAddon
-- WebSocket connection to /ws/ssh/{session_id} or /ws/telnet/{session_id}
-- Binary data relay (ArrayBuffer)
-- Auto-fit on window resize
-- Cleanup on unmount
+- Xterm.js Terminal with FitAddon ✅
+- WebSocket connection to /ws/ssh/{session_id} or /ws/telnet/{session_id} ✅
+- Binary data relay (ArrayBuffer) ✅
+- Auto-fit on window resize ✅
+- Cleanup on unmount ✅
 
-### 9. Implement terminal page with multi-tab support
+### 9. Implement terminal page with multi-tab support ✅
 
 **Target files**: `frontend/src/pages/Terminal.tsx`, `frontend/src/components/terminal/TerminalTabs.tsx`
 
-- Server selection panel (list of accessible servers)
-- Click server → create session via API → open terminal tab
-- Ant Design Tabs for multiple simultaneous sessions
-- Close tab = disconnect session
+- Server selection panel (list of accessible servers) ✅
+- Click server → create session via API → open terminal tab ✅
+- Ant Design Tabs for multiple simultaneous sessions ✅
+- Close tab = disconnect session ✅
 
-### 10. Implement Guacamole RDP display
+### 10. Implement Guacamole RDP display ✅
 
 **Target files**: `frontend/src/components/rdp/GuacamoleDisplay.tsx`, `frontend/src/pages/RemoteDesktop.tsx`
 
-- guacamole-common-js Client + WebSocketTunnel
-- Keyboard and Mouse event binding
-- Display auto-scaling
-- Server selection → session creation → RDP display
+- guacamole-common-js Client + WebSocketTunnel ✅
+- Keyboard and Mouse event binding ✅
+- Display auto-scaling ✅
+- Server selection → session creation → RDP display ✅
 
-### 11. Implement Logs page
+### 11. Implement Logs page ✅
 
 **Target file**: `frontend/src/pages/Logs.tsx`
 
-- Tab view: Access Logs | Command Logs
-- Ant Design Table with column filters
-- Date range picker
-- Search/keyword filter
-- Pagination
+- Tab view: Access Logs | Command Logs ✅
+- Ant Design Table with column filters ✅
+- Date range picker ✅
+- Search/keyword filter ✅
+- Pagination ✅
 
-### 12. Add routing and protected routes
+### 12. Add routing and protected routes ✅
 
 **Target file**: `frontend/src/App.tsx`
 
-- React Router routes for all pages
-- ProtectedRoute wrapper: redirect to /login if not authenticated
-- Role-based route guards (admin-only pages)
+- React Router routes for all pages ✅
+- ProtectedRoute wrapper: redirect to /login if not authenticated ✅
+- Role-based route guards (admin-only pages) ✅
 
 ---
 

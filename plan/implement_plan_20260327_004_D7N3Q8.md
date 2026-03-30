@@ -15,7 +15,7 @@
 
 ## Todo List
 
-### 1. Implement session recording — SSH/Telnet (asciicast v2)
+### ✅ 1. Implement session recording — SSH/Telnet (asciicast v2)
 
 **Target file**: `src/sac/proxy/recording.py` (new)
 
@@ -24,14 +24,14 @@
 - Configurable storage path (local directory or NFS mount)
 - Recording metadata: session_id, user, server, start_time
 
-### 2. Implement session recording — RDP (Guacamole recording)
+### ✅ 2. Implement session recording — RDP (Guacamole recording)
 
 **Target file**: `src/sac/proxy/rdp.py` (modify)
 
 - Pass recording parameters to guacd during handshake (`recording-path`, `recording-name`)
 - guacd natively writes Guacamole session recording files
 
-### 3. Implement recording policy management
+### ✅ 3. Implement recording policy management
 
 **Target files**: `src/sac/audit/recording_policy.py`, `src/sac/audit/models.py` (extend)
 
@@ -39,7 +39,7 @@ RecordingPolicy model: id, storage_path, retention_days, is_active.
 RecordingFile model: id, session_id, file_path, file_size, recorded_at.
 Cleanup scheduler: periodic task deletes recordings older than retention_days.
 
-### 4. Implement session replay API
+### ✅ 4. Implement session replay API
 
 **Target file**: `src/sac/audit/router.py` (extend)
 
@@ -47,7 +47,7 @@ Cleanup scheduler: periodic task deletes recordings older than retention_days.
 - GET /api/audit/recordings/{id}/stream — stream recording file for replay
 - Admin role check via RBAC dependency
 
-### 5. Implement command filtering engine
+### ✅ 5. Implement command filtering engine
 
 **Target file**: `src/sac/policy/command_filter.py` (new), `src/sac/policy/models.py` (extend)
 
@@ -55,7 +55,7 @@ CommandFilter model: id, pattern (regex), filter_type (whitelist/blacklist), act
 Seed dangerous commands: `rm -rf /`, `dd if=`, `mkfs`, `shutdown`, `reboot`, `halt`, `init 0`.
 evaluate_command(command, filters) → allow/block/warn.
 
-### 6. Integrate command filter into proxy stream
+### ✅ 6. Integrate command filter into proxy stream
 
 **Target files**: `src/sac/proxy/ssh.py`, `src/sac/proxy/telnet.py`
 
@@ -63,7 +63,7 @@ evaluate_command(command, filters) → allow/block/warn.
 - If blocked: send warning message to client, log to audit, do NOT forward
 - If warn: log to audit, forward anyway
 
-### 7. Implement privilege escalation system
+### ✅ 7. Implement privilege escalation system
 
 **Target files**: `src/sac/proxy/escalation.py` (new), models in `src/sac/policy/models.py`
 
@@ -74,7 +74,7 @@ EscalationRequest model: id, user_id, session_id, server_id, reason, status (pen
 - Redis key `escalation:{session_id}` with TTL = approved duration
 - Command filter checks Redis before blocking sudo commands
 
-### 8. Implement real-time session monitoring + force kill
+### ✅ 8. Implement real-time session monitoring + force kill
 
 **Target file**: `src/sac/proxy/monitor.py` (new)
 
@@ -83,14 +83,14 @@ EscalationRequest model: id, user_id, session_id, server_id, reason, status (pen
 - Redis Pub/Sub channel per session for stdout broadcast
 - DELETE /api/sessions/{session_id} — force terminate session
 
-### 9. Add time-based access control to policy engine
+### ✅ 9. Add time-based access control to policy engine
 
 **Target file**: `src/sac/policy/engine.py` (modify), `src/sac/policy/models.py` (extend)
 
 Policy conditions JSON: add `time_ranges` field (e.g., `[{"days": [1,2,3,4,5], "start": "09:00", "end": "18:00"}]`).
 Timezone handling via user/server timezone config.
 
-### 10. Implement Web SFTP file transfer
+### ✅ 10. Implement Web SFTP file transfer
 
 **Target files**: `src/sac/proxy/sftp.py` (new)
 
@@ -101,7 +101,7 @@ Timezone handling via user/server timezone config.
 - File size limit (configurable, default 100MB)
 - FileTransferLog model + logging every transfer
 
-### 11. Implement log integrity (chain hashing)
+### ✅ 11. Implement log integrity (chain hashing)
 
 **Target file**: `src/sac/audit/integrity.py` (new)
 
@@ -110,7 +110,7 @@ Timezone handling via user/server timezone config.
 - Periodic verification batch job: validate entire hash chain
 - Alert on integrity violation
 
-### 12. Implement alerting system
+### ✅ 12. Implement alerting system
 
 **Target files**: `src/sac/alert/__init__.py`, `src/sac/alert/models.py`, `src/sac/alert/service.py`, `src/sac/alert/router.py`
 

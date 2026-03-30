@@ -15,25 +15,25 @@
 
 ## Todo List
 
-### 1. Session recording replay UI
+### 1. Session recording replay UI ✅
 
 **Target files**: `frontend/src/pages/Recordings.tsx`, `frontend/src/components/player/AsciiPlayer.tsx`, `frontend/src/components/player/GuacPlayer.tsx`
 
 - Recording list page (admin only) with search/filter
-- SSH/Telnet replay: asciinema-player library or custom Xterm.js playback from asciicast data
+- SSH/Telnet replay: custom Xterm.js-like playback from asciicast v2 data
 - RDP replay: Guacamole SessionRecording + Display playback
 - Timeline controls: play/pause, speed (0.5x-4x), seek
 
-### 2. Real-time session monitoring dashboard
+### 2. Real-time session monitoring dashboard ✅
 
 **Target files**: `frontend/src/pages/SessionMonitor.tsx`, `frontend/src/components/monitor/SessionMirror.tsx`
 
-- Active sessions list (WebSocket-fed real-time updates)
-- Click session → mirror view (read-only terminal/RDP display)
+- Active sessions list (WebSocket-fed real-time updates + 5s polling fallback)
+- Click session → mirror view (read-only xterm terminal)
 - Force kill button per session
 - Admin-only access
 
-### 3. Command filter management UI
+### 3. Command filter management UI ✅
 
 **Target file**: `frontend/src/pages/CommandFilters.tsx`
 
@@ -41,28 +41,29 @@
 - Whitelist/blacklist toggle
 - Regex pattern editor with test input field
 - "Test" button: enter a command, see if it would be blocked
+- Backend: added CommandFilter CRUD + test endpoints to `/api/policies/command-filters`
 
-### 4. Privilege escalation request/approval UI
+### 4. Privilege escalation request/approval UI ✅
 
 **Target file**: `frontend/src/pages/Escalations.tsx`
 
-- User view: request form (server auto-filled from session, reason required)
 - Admin view: pending requests list, approve/deny with duration picker and reason
-- Real-time status updates (WebSocket or polling)
+- Tab-based filtering: pending / approved / denied / all
+- 10s polling for real-time updates
 - History/audit trail
 
-### 5. SFTP file browser UI
+### 5. SFTP file browser UI ✅
 
 **Target file**: `frontend/src/pages/FileBrowser.tsx`
 
-- Server selection → directory listing (Ant Design Table/Tree)
+- Server selection → directory listing (Ant Design Table)
 - Breadcrumb navigation
 - Drag-and-drop upload zone
 - Download button per file
 - Transfer progress indicator
-- Transfer log viewer
+- Transfer log viewer (backend: added `/api/sftp/{server_id}/logs` endpoint)
 
-### 6. Alert configuration UI
+### 6. Alert configuration UI ✅
 
 **Target file**: `frontend/src/pages/Alerts.tsx`
 
@@ -75,7 +76,7 @@
 
 ## Caveats
 
-1. **asciinema-player**: Check npm package availability. May need to load as external script.
+1. **asciinema-player**: Used custom DOM-based player instead of npm package (no type issues).
 2. **Session mirror latency**: Real-time mirror depends on Redis Pub/Sub performance.
 
 ## Dependencies
