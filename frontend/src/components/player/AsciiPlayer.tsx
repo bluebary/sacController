@@ -18,9 +18,11 @@ interface AsciicastV2 {
 
 interface Props {
   url: string
+  onSeek?: (time: number) => void
+  externalSeek?: number
 }
 
-export default function AsciiPlayer({ url }: Props) {
+export default function AsciiPlayer({ url, externalSeek }: Props) {
   const termRef = useRef<HTMLDivElement>(null)
   const [cast, setCast] = useState<AsciicastV2 | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -30,6 +32,7 @@ export default function AsciiPlayer({ url }: Props) {
   const indexRef = useRef(0)
   const startTimeRef = useRef(0)
   const playingRef = useRef(false)
+  const prevExternalSeek = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     const token = localStorage.getItem('access_token') ?? ''
@@ -99,6 +102,25 @@ export default function AsciiPlayer({ url }: Props) {
   }
 
   const pause = () => stopPlayback()
+
+  useEffect(() => {
+    if (!cast || externalSeek === undefined || externalSeek === prevExternalSeek.current) return
+    prevExternalSeek.current = externalSeek
+    stopPlayback()
+    if (!termRef.current) return
+    termRef.current.innerHTML = ''
+    const eventsUpToSeek = cast.events.filter(ev => ev.type === 'o' && ev.time <= externalSeek)
+    for (const ev of eventsUpToSeek) writeToTerm(ev.data)
+    setProgress(externalSeek)
+    const startIdx = cast.events.findIndex(ev => ev.time > externalSeek)
+    if (startIdx === -1) return
+    indexRef.current = startIdx
+    playingRef.current = true
+    setPlaying(true)
+    startTimeRef.current = performance.now() - externalSeek * 1000 / speed
+    scheduleNext(cast.events, startIdx, startTimeRef.current)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalSeek, cast])
 
   return (
     <div>

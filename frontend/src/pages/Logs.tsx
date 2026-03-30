@@ -1,154 +1,137 @@
 import { useState } from 'react'
-import { Card, DatePicker, Input, Select, Space, Table, Tabs, Typography } from 'antd'
+import { Button, ConfigProvider, Typography, theme } from 'antd'
+import { DownloadOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
-import { listAccessLogs, listCommandLogs, type AccessLog, type CommandLog } from '../api/logs'
-import type { ColumnsType } from 'antd/es/table'
-import type { Dayjs } from 'dayjs'
+import '../styles/audit.css'
+import AuditFilterBar, { type AuditFilter } from '../components/audit/AuditFilterBar'
+import AuditTable from '../components/audit/AuditTable'
+import SessionQuickViewDrawer from '../components/audit/SessionQuickViewDrawer'
+import SessionPlaybackModal from '../components/audit/SessionPlaybackModal'
+import { listSessionAudit, type SessionAuditEntry } from '../api/logs'
 
-const { RangePicker } = DatePicker
+const PAGE_SIZE = 20
 
-interface AccessFilter {
-  action?: string
-  result?: string
-  keyword?: string
-  dateRange?: [Dayjs, Dayjs] | null
-  page: number
+const defaultFilter: AuditFilter = {
+  protocols: [],
+  status: 'all',
+  search: '',
+  dateRange: null,
 }
 
-interface CommandFilter {
-  keyword?: string
-  dateRange?: [Dayjs, Dayjs] | null
-  page: number
+function filterToParams(f: AuditFilter) {
+  return {
+    protocols: f.protocols.length ? f.protocols : undefined,
+    status: f.status !== 'all' ? f.status : undefined,
+    search: f.search || undefined,
+    date_from: f.dateRange?.[0] ?? undefined,
+    date_to: f.dateRange?.[1] ?? undefined,
+  }
 }
 
-const PAGE_SIZE = 50
+export default function SessionAuditPage() {
+  const [filter, setFilter] = useState<AuditFilter>(defaultFilter)
+  const [page, setPage] = useState(1)
+  const [quickView, setQuickView] = useState<{ open: boolean; entry?: SessionAuditEntry }>({ open: false })
+  const [playback, setPlayback] = useState<{ open: boolean; entry?: SessionAuditEntry }>({ open: false })
 
-export default function LogsPage() {
-  const [activeTab, setActiveTab] = useState('access')
-  const [accessFilter, setAccessFilter] = useState<AccessFilter>({ page: 1 })
-  const [commandFilter, setCommandFilter] = useState<CommandFilter>({ page: 1 })
-
-  const { data: accessData, isLoading: accessLoading } = useQuery({
-    queryKey: ['access-logs', accessFilter],
-    queryFn: () => listAccessLogs({
-      action: accessFilter.action,
-      result: accessFilter.result,
-      date_from: accessFilter.dateRange?.[0].toISOString(),
-      date_to: accessFilter.dateRange?.[1].toISOString(),
-      offset: (accessFilter.page - 1) * PAGE_SIZE,
-      limit: PAGE_SIZE,
-    }),
-    enabled: activeTab === 'access',
+  const { data, isLoading } = useQuery({
+    queryKey: ['sessionAudit', filter, page],
+    queryFn: () => listSessionAudit({ ...filterToParams(filter), offset: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE }),
   })
 
-  const { data: commandData, isLoading: commandLoading } = useQuery({
-    queryKey: ['command-logs', commandFilter],
-    queryFn: () => listCommandLogs({
-      keyword: commandFilter.keyword,
-      date_from: commandFilter.dateRange?.[0].toISOString(),
-      date_to: commandFilter.dateRange?.[1].toISOString(),
-      offset: (commandFilter.page - 1) * PAGE_SIZE,
-      limit: PAGE_SIZE,
-    }),
-    enabled: activeTab === 'command',
-  })
-
-  const accessColumns: ColumnsType<AccessLog> = [
-    { title: 'Time', dataIndex: 'timestamp', key: 'timestamp', width: 160, render: (v: string) => v.slice(0, 19) },
-    { title: 'Action', dataIndex: 'action', key: 'action', width: 120 },
-    {
-      title: 'Result', dataIndex: 'result', key: 'result', width: 100,
-      render: (v: string) => <span style={{ color: v === 'success' ? '#52c41a' : '#ff4d4f' }}>{v}</span>,
-    },
-    { title: 'Detail', dataIndex: 'detail', key: 'detail', ellipsis: true },
-    { title: 'IP', dataIndex: 'ip_address', key: 'ip_address', width: 140 },
-  ]
-
-  const commandColumns: ColumnsType<CommandLog> = [
-    { title: 'Time', dataIndex: 'timestamp', key: 'timestamp', width: 160, render: (v: string) => v.slice(0, 19) },
-    { title: 'Session', dataIndex: 'session_id', key: 'session_id', width: 200, ellipsis: true },
-    { title: 'Command', dataIndex: 'command', key: 'command', ellipsis: true },
-  ]
+  function handleExport() {
+    const rows = data?.items ?? []
+    const csv = [
+      ['Session ID', 'Status', 'Protocol', 'User', 'Target', 'Start Time', 'Duration'],
+      ...rows.map(r => [
+        r.session_id,
+        r.status,
+        r.protocol,
+        r.user_id ?? '',
+        r.server_host ?? r.ip_address ?? '',
+        r.started_at,
+        r.duration_seconds?.toString() ?? '',
+      ]),
+    ].map(row => row.join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'session_audit.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
-    <div>
-      <Typography.Title level={2}>Logs</Typography.Title>
-      <Card>
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          items={[
-            {
-              key: 'access',
-              label: 'Access Logs',
-              children: (
-                <>
-                  <Space style={{ marginBottom: 12 }}>
-                    <Select
-                      placeholder="Action"
-                      allowClear
-                      style={{ width: 140 }}
-                      onChange={(v) => setAccessFilter((f) => ({ ...f, action: v, page: 1 }))}
-                      options={['login', 'logout', 'session_start', 'session_end'].map((a) => ({ value: a }))}
-                    />
-                    <Select
-                      placeholder="Result"
-                      allowClear
-                      style={{ width: 120 }}
-                      onChange={(v) => setAccessFilter((f) => ({ ...f, result: v, page: 1 }))}
-                      options={['success', 'failure'].map((r) => ({ value: r }))}
-                    />
-                    <RangePicker showTime onChange={(v) => setAccessFilter((f) => ({ ...f, dateRange: v as [Dayjs, Dayjs] | null, page: 1 }))} />
-                  </Space>
-                  <Table
-                    dataSource={accessData?.data.items ?? []}
-                    columns={accessColumns}
-                    rowKey="id"
-                    loading={accessLoading}
-                    size="small"
-                    pagination={{
-                      total: accessData?.data.total,
-                      pageSize: PAGE_SIZE,
-                      current: accessFilter.page,
-                      onChange: (page) => setAccessFilter((f) => ({ ...f, page })),
-                    }}
-                  />
-                </>
-              ),
-            },
-            {
-              key: 'command',
-              label: 'Command Logs',
-              children: (
-                <>
-                  <Space style={{ marginBottom: 12 }}>
-                    <Input.Search
-                      placeholder="Search command"
-                      allowClear
-                      style={{ width: 240 }}
-                      onSearch={(v) => setCommandFilter((f) => ({ ...f, keyword: v || undefined, page: 1 }))}
-                    />
-                    <RangePicker showTime onChange={(v) => setCommandFilter((f) => ({ ...f, dateRange: v as [Dayjs, Dayjs] | null, page: 1 }))} />
-                  </Space>
-                  <Table
-                    dataSource={commandData?.data.items ?? []}
-                    columns={commandColumns}
-                    rowKey="id"
-                    loading={commandLoading}
-                    size="small"
-                    pagination={{
-                      total: commandData?.data.total,
-                      pageSize: PAGE_SIZE,
-                      current: commandFilter.page,
-                      onChange: (page) => setCommandFilter((f) => ({ ...f, page })),
-                    }}
-                  />
-                </>
-              ),
-            },
-          ]}
+    <ConfigProvider
+      theme={{
+        algorithm: theme.darkAlgorithm,
+        token: {
+          colorBgContainer: '#0f172a',
+          colorBgElevated: '#1e293b',
+          colorBorder: '#334155',
+          colorText: '#e2e8f0',
+          colorTextSecondary: '#94a3b8',
+          fontFamily: "'Pretendard', system-ui, sans-serif",
+        },
+        components: {
+          Table: {
+            headerBg: '#020617',
+            rowHoverBg: 'rgba(37,99,235,0.05)',
+            borderColor: '#1e293b',
+          },
+          Drawer: {
+            colorBgElevated: '#0f172a',
+          },
+          Modal: {
+            contentBg: '#020617',
+            headerBg: '#020617',
+          },
+        },
+      }}
+    >
+      <div style={{ background: 'var(--slate-950)', minHeight: '100vh', padding: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+          <Typography.Title level={4} style={{ color: '#fff', margin: 0 }}>
+            Session Audit Trails
+          </Typography.Title>
+          <Button icon={<DownloadOutlined />} size="small" onClick={handleExport}>
+            Export
+          </Button>
+        </div>
+
+        <AuditFilterBar value={filter} onChange={f => { setFilter(f); setPage(1) }} />
+
+        <div style={{ marginTop: 12 }}>
+          <AuditTable
+            data={data?.items ?? []}
+            total={data?.total ?? 0}
+            loading={isLoading}
+            page={page}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            onRowClick={entry => setQuickView({ open: true, entry })}
+            onPlay={entry => setPlayback({ open: true, entry })}
+            onCommandLog={entry => setQuickView({ open: true, entry })}
+          />
+        </div>
+
+        <SessionQuickViewDrawer
+          entry={quickView.entry ?? null}
+          open={quickView.open}
+          onClose={() => setQuickView({ open: false })}
+          onPlay={() => {
+            setPlayback({ open: true, entry: quickView.entry })
+            setQuickView({ open: false })
+          }}
         />
-      </Card>
-    </div>
+
+        <SessionPlaybackModal
+          entry={playback.entry ?? null}
+          open={playback.open}
+          onClose={() => setPlayback({ open: false })}
+        />
+      </div>
+    </ConfigProvider>
   )
 }
