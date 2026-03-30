@@ -18,7 +18,6 @@ interface AsciicastV2 {
 
 interface Props {
   url: string
-  onSeek?: (time: number) => void
   externalSeek?: number
 }
 

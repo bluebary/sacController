@@ -3,6 +3,7 @@ import { InfoCircleOutlined, PlayCircleOutlined, UnorderedListOutlined } from '@
 import type { ColumnsType } from 'antd/es/table'
 import type { SessionAuditEntry } from '../../api/logs'
 import StatusDot from './StatusDot'
+import { formatDuration, formatTimestamp } from '../../utils/format'
 
 interface Props {
   data: SessionAuditEntry[]
@@ -22,16 +23,6 @@ const protocolColors: Record<string, string> = {
   telnet: '#d97706',
 }
 
-function formatDuration(seconds: number | null): string {
-  if (seconds === null) return '—'
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}m ${s}s`
-}
-
-function formatTimestamp(ts: string): string {
-  return ts.slice(0, 19).replace('T', ' ')
-}
 
 export default function AuditTable({
   data, total, loading, page, pageSize, onPageChange, onRowClick, onPlay, onCommandLog,

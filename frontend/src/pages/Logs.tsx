@@ -8,6 +8,7 @@ import AuditTable from '../components/audit/AuditTable'
 import SessionQuickViewDrawer from '../components/audit/SessionQuickViewDrawer'
 import SessionPlaybackModal from '../components/audit/SessionPlaybackModal'
 import { listSessionAudit, type SessionAuditEntry } from '../api/logs'
+import { escapeCsvCell } from '../utils/format'
 
 const PAGE_SIZE = 20
 
@@ -52,7 +53,7 @@ export default function SessionAuditPage() {
         r.started_at,
         r.duration_seconds?.toString() ?? '',
       ]),
-    ].map(row => row.join(',')).join('\n')
+    ].map(row => row.map(escapeCsvCell).join(',')).join('\n')
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')

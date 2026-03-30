@@ -3,6 +3,7 @@ import { PlayCircleOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
 import type { SessionAuditEntry } from '../../api/logs'
 import { listCommandLogsForSession } from '../../api/logs'
+import { formatDuration, formatTimestamp } from '../../utils/format'
 
 interface Props {
   entry: SessionAuditEntry | null
@@ -11,22 +12,11 @@ interface Props {
   onPlay: () => void
 }
 
-function formatTimestamp(ts: string): string {
-  return ts.slice(0, 19).replace('T', ' ')
-}
-
-function formatDuration(seconds: number | null): string {
-  if (seconds === null) return '—'
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}m ${s}s`
-}
-
 export default function SessionQuickViewDrawer({ entry, open, onClose, onPlay }: Props) {
   const { data: cmdData } = useQuery({
     queryKey: ['session-commands', entry?.session_id],
     queryFn: () => listCommandLogsForSession(entry!.session_id),
-    enabled: !!entry,
+    enabled: !!entry && open,
   })
 
   const recentCommands = cmdData?.items.slice(-5) ?? []
