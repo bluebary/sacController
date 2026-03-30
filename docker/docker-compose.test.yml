@@ -1,0 +1,101 @@
+# Oracle Cloud VM 전용 테스트 환경
+# 접속: ssh oracle → 프로젝트 디렉터리에서 아래 명령 실행
+#
+# 기본 기동 (상시, ~224MB): docker compose -f docker/docker-compose.test.yml up -d
+# guacd 추가:              docker compose -f docker/docker-compose.test.yml --profile proxy up -d guacd-test
+# openldap 추가:           docker compose -f docker/docker-compose.test.yml --profile sso up -d openldap-test
+# 전체:                    docker compose -f docker/docker-compose.test.yml --profile proxy --profile sso up -d
+# 중지:                    docker compose -f docker/docker-compose.test.yml --profile proxy --profile sso down
+
+services:
+
+  # === 상시 가동 ===
+
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sac_test
+      POSTGRES_USER: sac_test
+      POSTGRES_PASSWORD: sac_test_password
+    ports:
+      - "15432:5432"
+    mem_limit: 128m
+    command: >
+      postgres
+        -c shared_buffers=64MB
+        -c work_mem=2MB
+        -c maintenance_work_mem=32MB
+        -c max_connections=30
+        -c effective_cache_size=128MB
+    volumes:
+      - pgdata-test:/var/lib/postgresql/data
+    networks:
+      - sac-test-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sac_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-test:
+    image: redis:7-alpine
+    ports:
+      - "16379:6379"
+    mem_limit: 64m
+    command: redis-server --maxmemory 48mb --maxmemory-policy allkeys-lru
+    networks:
+      - sac-test-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  openssh-test:
+    image: linuxserver/openssh-server:latest
+    environment:
+      USER_NAME: testuser
+      USER_PASSWORD: testpassword
+      PASSWORD_ACCESS: "true"
+      SUDO_ACCESS: "true"
+    ports:
+      - "12222:2222"
+    mem_limit: 32m
+    networks:
+      - sac-test-network
+    restart: unless-stopped
+
+  # === 필요 시만 가동 (프로필 분리) ===
+
+  guacd-test:
+    image: guacamole/guacd:1.5.5
+    ports:
+      - "14822:4822"
+    mem_limit: 128m
+    networks:
+      - sac-test-network
+    profiles:
+      - proxy
+
+  openldap-test:
+    image: osixia/openldap:1.5.0
+    environment:
+      LDAP_ORGANISATION: "SAC Test"
+      LDAP_DOMAIN: "sac-test.local"
+      LDAP_ADMIN_PASSWORD: "admin_password"
+    ports:
+      - "10389:389"
+    mem_limit: 64m
+    networks:
+      - sac-test-network
+    profiles:
+      - sso
+
+volumes:
+  pgdata-test:
+
+networks:
+  sac-test-network:
+    driver: bridge

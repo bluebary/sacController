@@ -1,6 +1,69 @@
 [project]
 name = "saccontroller"
 version = "0.1.0"
-description = "Add your description here"
+description = "Secure Access Controller - Server access control and audit system"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy[asyncio]>=2.0",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "redis[hiredis]>=5.2",
+    "asyncssh>=2.18",
+    "pydantic-settings>=2.7",
+    "cryptography>=44.0",
+    "argon2-cffi>=23.1",
+    "pyjwt[crypto]>=2.10",
+    "pyotp>=2.9",
+    "qrcode[pil]>=8.0",
+    "aiosmtplib>=3.0",
+    "python-multipart>=0.0.18",
+    "pydantic[email]>=2.12.5",
+    "httpx>=0.28.1",
+    "bonsai>=1.5",
+    "python3-saml>=1.16",
+    "authlib>=1.3",
+    "elasticsearch[async]>=8.0",
+    "reportlab>=4.0",
+    "openpyxl>=3.1",
+    "click>=8.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "httpx>=0.28",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "pytest-cov>=6.0",
+    "factory-boy>=3.3",
+    "respx>=0.22",
+]
+
+[project.scripts]
+sac-cli = "sac.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sac"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = [
+    "unit: 단위 테스트 (mock 기반, 외부 의존 없음)",
+    "integration: 통합 테스트 (실제 DB/Redis 필요)",
+    "api: API 엔드포인트 통합 테스트",
+    "security: 보안 테스트 (실제 DB/Redis 필요)",
+    "e2e: End-to-End 테스트",
+    "proxy: 프록시 통합 테스트 (대상 SSH 서버 필요)",
+    "sso: SSO 통합 테스트 (LDAP 서버 필요)",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

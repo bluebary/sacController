@@ -3,6 +3,8 @@
 > 기반 문서: plan/plan.md (전략/의사결정), Document/idea.md (기능 정의서)
 > 개발 순서: Phase F1 → F2 → F3 → F4
 > 착수 조건: 각 Phase의 대응 Backend Phase가 완료된 후 착수
+> 최종 점검일: 2026-03-29
+> 현재 상태: **Phase F1 ~ F3 전체 완료** — 기술 부채는 하단 요약 참조
 
 ---
 
