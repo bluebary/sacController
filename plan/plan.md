@@ -20,7 +20,8 @@
 | **Backend 리뷰** | **B1-1~B3 통합** — [review](review_20260330_BACKEND_ALL.md) · [recheck](review_20260330_BACKEND_CRITICAL_RECHECK.md) | **✅ Review Complete** | **2026-03-30** |
 | **FD1** | **Session Audit Trails UI 리디자인** — [implement_plan](implement_plan_20260330_010_R5K2N8.md) · [walkthrough](walkthrough_20260330_010_R5K2N8.md) · [review](review_20260330_010_R5K2N8.md) · [fix-walkthrough](walkthrough_20260330_010_R5K2N8_review_fix.md) | **✅ Review Complete** | **2026-03-30** |
 | **Frontend 테스트 TF1** | **테스트 인프라 + 단위 테스트** — [implement_plan](implement_plan_20260330_011_T7F3K9.md) · [walkthrough](walkthrough_20260331_011_T7F3K9.md) | **✅ 완료** | **2026-03-31** |
-| Frontend 테스트 TF2 | 통합/E2E 테스트 | ⬜ 미착수 | — |
+| **Frontend 테스트 TF1-remaining** | **잔여 컴포넌트 단위 테스트** — [implement_plan](implement_plan_20260331_012_P9W2R4.md) · [walkthrough](walkthrough_20260331_012_P9W2R4.md) | **✅ 완료** | **2026-03-31** |
+| **Frontend 테스트 TF2** | **Playwright E2E 테스트** — [implement_plan](implement_plan_20260331_013_Q6T8V1.md) | **⬜ 승인 대기** | — |
 | B4/F4 | 고도화 | ⬜ 별도 요청 시 | — |
 
 > **다음 단계**: 테스트 인프라 구축 (Phase T1) → [plan-test.md](plan-test.md) 참조
