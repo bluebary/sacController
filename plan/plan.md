@@ -19,7 +19,7 @@
 | **Backend 테스트** | **T1~T5** — [walkthrough](walkthrough_20260330_T1T5_BACKEND.md) | **✅ 완료** | **2026-03-30** |
 | **Backend 리뷰** | **B1-1~B3 통합** — [review](review_20260330_BACKEND_ALL.md) · [recheck](review_20260330_BACKEND_CRITICAL_RECHECK.md) | **✅ Review Complete** | **2026-03-30** |
 | **FD1** | **Session Audit Trails UI 리디자인** — [implement_plan](implement_plan_20260330_010_R5K2N8.md) · [walkthrough](walkthrough_20260330_010_R5K2N8.md) · [review](review_20260330_010_R5K2N8.md) · [fix-walkthrough](walkthrough_20260330_010_R5K2N8_review_fix.md) | **✅ Review Complete** | **2026-03-30** |
-| **Frontend 테스트 TF1** | **테스트 인프라 + 단위 테스트** — [implement_plan](implement_plan_20260330_011_T7F3K9.md) | **⬜ 승인 대기** | — |
+| **Frontend 테스트 TF1** | **테스트 인프라 + 단위 테스트** — [implement_plan](implement_plan_20260330_011_T7F3K9.md) · [walkthrough](walkthrough_20260331_011_T7F3K9.md) | **✅ 완료** | **2026-03-31** |
 | Frontend 테스트 TF2 | 통합/E2E 테스트 | ⬜ 미착수 | — |
 | B4/F4 | 고도화 | ⬜ 별도 요청 시 | — |
 
