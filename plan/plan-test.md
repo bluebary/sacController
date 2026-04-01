@@ -17,8 +17,10 @@
 | T3 | Phase B2 기능 테스트 | Backend | ✅ 완료 (2026-03-30) |
 | T4 | Phase B3 기능 테스트 | Backend | ✅ 완료 (2026-03-30) |
 | T5 | 보안 테스트 | Backend | ✅ 완료 (2026-03-30) |
-| TF1 | Frontend 테스트 인프라 + 단위 테스트 | Frontend | ⬜ 미착수 |
-| TF2 | Frontend 통합/E2E 테스트 | Frontend | ⬜ 미착수 |
+| TF1 | Frontend 테스트 인프라 + 단위 테스트 | Frontend | ✅ 완료 (2026-03-31) |
+| TF1-remaining | 잔여 컴포넌트 단위 테스트 | Frontend | ✅ 완료 (2026-03-31) |
+| TF2 infra | Playwright E2E 인프라 + 기본 16개 | Frontend | ✅ 완료 (2026-03-31) |
+| **TF3** | **Playwright E2E 전체 통합 테스트 (112개)** | **Frontend** | **✅ 완료 (2026-04-01)** |
 
 ---
 

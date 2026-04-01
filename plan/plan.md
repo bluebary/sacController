@@ -22,6 +22,7 @@
 | **Frontend 테스트 TF1** | **테스트 인프라 + 단위 테스트** — [implement_plan](implement_plan_20260330_011_T7F3K9.md) · [walkthrough](walkthrough_20260331_011_T7F3K9.md) | **✅ 완료** | **2026-03-31** |
 | **Frontend 테스트 TF1-remaining** | **잔여 컴포넌트 단위 테스트** — [implement_plan](implement_plan_20260331_012_P9W2R4.md) · [walkthrough](walkthrough_20260331_012_P9W2R4.md) | **✅ 완료** | **2026-03-31** |
 | **Frontend 테스트 TF2** | **Playwright E2E 테스트** — [implement_plan](implement_plan_20260331_013_Q6T8V1.md) · [walkthrough](walkthrough_20260331_013_Q6T8V1.md) | **✅ 완료** | **2026-03-31** |
+| **Frontend 테스트 TF3** | **Playwright E2E 전체 통합 테스트 (112개)** — [walkthrough](walkthrough_20260401_015_W8K4N6.md) | **✅ 완료** | **2026-04-01** |
 | B4/F4 | 고도화 | ⬜ 별도 요청 시 | — |
 
 > **다음 단계**: 테스트 인프라 구축 (Phase T1) → [plan-test.md](plan-test.md) 참조

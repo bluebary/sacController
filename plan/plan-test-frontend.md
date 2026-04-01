@@ -11,8 +11,9 @@
 | Phase | 설명 | 상태 |
 |-------|------|------|
 | TF1 infra + core | 테스트 인프라 + 스토어/인터셉터/감사 컴포넌트 | ✅ 완료 (011_T7F3K9) |
-| TF1 remaining | 잔여 컴포넌트 + 페이지 단위 테스트 | ⬜ 승인 대기 (012_P9W2R4) |
-| TF2 | Playwright E2E 테스트 | ⬜ 승인 대기 (013_Q6T8V1) |
+| TF1 remaining | 잔여 컴포넌트 + 페이지 단위 테스트 | ✅ 완료 (012_P9W2R4) |
+| TF2 infra | Playwright E2E 인프라 + 기본 시나리오 16개 | ✅ 완료 (013_Q6T8V1) |
+| **TF3** | **Playwright E2E 전체 통합 테스트 (112개)** | **✅ 완료 (015_W8K4N6)** |
 
 ---
 
@@ -235,46 +236,323 @@ jobs:
 
 ---
 
-### Phase TF2: 통합/E2E 테스트
+### ✅ Phase TF2: Playwright E2E 인프라 + 기본 시나리오
 
-> 목표: 주요 사용자 시나리오 브라우저 검증
-> 선행 조건: TF1 완료 + Backend API 안정 (T2+)
-> 도구: Playwright
+> 완료: 013_Q6T8V1 (2026-03-31)
+> Walkthrough: [walkthrough_20260331_013_Q6T8V1.md](walkthrough_20260331_013_Q6T8V1.md)
 
-#### TF2-1: Playwright 인프라
+- [x] Playwright 설치 + `playwright.config.ts` (Chromium, baseURL localhost:5173)
+- [x] `tests/e2e/fixtures/mocks.ts` — `page.route()` 기반 API mock 헬퍼
+- [x] `login.spec.ts` — 4개 (폼 렌더, 로그인 성공/실패)
+- [x] `dashboard.spec.ts` — 4개 (렌더, 사이드바, 헤더)
+- [x] `servers.spec.ts` — 4개 (목록, 추가 버튼, 모달, 검색)
+- [x] `logs.spec.ts` — 4개 (필터, 내보내기, 빈 상태)
 
-- [ ] **Playwright 설정**
-  - `playwright.config.ts` — baseURL, 브라우저 설정
-  - `tests/e2e/` 디렉터리 구조
-  - 인증 상태 재사용 (`storageState`)
+**총 16개 테스트 통과**
 
-#### TF2-2: 인증 흐름 E2E
+---
 
-- [ ] **로그인 → MFA → 대시보드 진입**
-  - 로그인 폼 입력 → 제출
-  - MFA 코드 입력 (TOTP)
-  - 대시보드 페이지 도달 확인
+### Phase TF3: Playwright E2E 전체 통합 테스트 (014_M3X7R2)
 
-- [ ] **세션 만료 → 자동 리다이렉트**
-  - 토큰 만료 후 API 호출 → 로그인 페이지로 이동
+> 목표: F1~F3 전체 20개 페이지, 94개 API 엔드포인트에 대한 종합 E2E 테스트
+> 선행 조건: TF2 완료
+> 현재 상태: ⬜ 계획 수립 완료
+> 총 테스트: 기존 16개 + 신규 83개 = **99개**
 
-- [ ] **권한 없는 페이지 접근 → 리다이렉트**
-  - viewer로 `/users` 접근 → 대시보드로 리다이렉트
+#### 테스트 전략
 
-#### TF2-3: 서버 관리 E2E
+1. **API Mock 기반**: `page.route()`로 백엔드 없이 독립 실행
+2. **사용자 시나리오 중심**: 단순 렌더링이 아닌 CRUD 흐름 + 상호작용
+3. **권한 분리**: 일반 사용자(viewer) vs 관리자(admin) 시나리오 구분
+4. **기존 패턴 재사용**: `mockAuthRoutes()`, `injectTokens()` 확장
 
-- [ ] **서버 등록 → 목록 표시**
-  - 서버 생성 폼 작성 → 제출 → 목록에 표시 확인
+#### 파일 구조
 
-- [ ] **서버 → SSH 접속 → 명령어 실행**
-  - 서버 선택 → 터미널 탭 열림 → 프롬프트 표시 확인
+```
+tests/e2e/
+├── fixtures/
+│   ├── mocks.ts              ← 기존 (확장)
+│   ├── mock-data.ts          ← NEW: 공용 mock 데이터 상수
+│   └── helpers.ts            ← NEW: 공용 헬퍼 (인증 후 이동 등)
+├── login.spec.ts             ← 기존 (확장: +4)
+├── mfa-setup.spec.ts         ← NEW
+├── dashboard.spec.ts         ← 기존 (확장: +3)
+├── servers.spec.ts           ← 기존 (확장: +6)
+├── logs.spec.ts              ← 기존 (확장: +5)
+├── users.spec.ts             ← NEW
+├── roles.spec.ts             ← NEW
+├── terminal.spec.ts          ← NEW
+├── rdp.spec.ts               ← NEW
+├── recordings.spec.ts        ← NEW
+├── session-monitor.spec.ts   ← NEW
+├── command-filters.spec.ts   ← NEW
+├── escalations.spec.ts       ← NEW
+├── file-browser.spec.ts      ← NEW
+├── alerts.spec.ts            ← NEW
+├── approvals.spec.ts         ← NEW
+├── sso-settings.spec.ts      ← NEW
+├── vault.spec.ts             ← NEW
+├── reports.spec.ts           ← NEW
+├── siem-settings.spec.ts     ← NEW
+├── navigation.spec.ts        ← NEW
+└── auth-guard.spec.ts        ← NEW
+```
 
-#### TF2-4: 관리 기능 E2E
+#### 구현 Phase 1: 인프라 확장 + 공용 헬퍼
 
-- [ ] **녹화 목록 → 재생**
-- [ ] **명령어 필터 생성 → 패턴 테스트**
-- [ ] **알림 규칙 생성**
-- [ ] **로그 조회 + 필터링**
+**`fixtures/mock-data.ts`** — 공용 mock 데이터
+- `MOCK_USER` (admin), `MOCK_VIEWER` (viewer 역할)
+- `MOCK_SERVERS`, `MOCK_ROLES`, `MOCK_ACCESS_LOGS`, `MOCK_RECORDINGS` 등
+
+**`fixtures/helpers.ts`** — 공용 헬퍼
+- `setupAuthenticatedPage(page, role?)` — 토큰 주입 + auth mock 설정
+- `navigateAs(page, path, role?)` — 인증 후 특정 페이지 이동
+
+**`fixtures/mocks.ts`** — 기존 확장
+- 각 페이지별 mock 함수 추가
+
+#### 구현 Phase 2: F1 (MVP) 기능 테스트
+
+##### `login.spec.ts` 확장 (기존 4 + 신규 4 = 8개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 5 | MFA TOTP 단계 전환 | 로그인 시 `mfa_required: true` → TOTP 입력 화면 |
+| 6 | MFA 이메일 코드 단계 전환 | 이메일 MFA → 코드 입력 화면 |
+| 7 | 토큰 만료 시 로그인 리다이렉트 | `/api/auth/me` 401 → `/login` |
+| 8 | SSO 프로바이더 버튼 표시 | SSO providers 존재 시 버튼 렌더링 |
+
+##### `mfa-setup.spec.ts` (신규 3개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | QR코드 표시 | setup-totp API → QR 이미지 + 시크릿 키 |
+| 2 | TOTP 코드 입력 후 완료 | 6자리 입력 → verify-totp-setup → 성공 |
+| 3 | 잘못된 코드 에러 | 잘못된 코드 → 에러 표시 |
+
+##### `dashboard.spec.ts` 확장 (기존 4 + 신규 3 = 7개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 5 | 통계 카드 데이터 표시 | 서버 수, 세션 수 등 Statistic 값 |
+| 6 | 최근 접근 로그 테이블 렌더 | access-logs 데이터 행 확인 |
+| 7 | 사이드바 메뉴 네비게이션 | 메뉴 클릭 → URL 이동 |
+
+##### `servers.spec.ts` 확장 (기존 4 + 신규 6 = 10개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 5 | 서버 생성 모달 제출 | 폼 작성 → Submit → API 호출 + 목록 갱신 |
+| 6 | 서버 수정 | 편집 → 모달 pre-filled → Submit |
+| 7 | 서버 삭제 확인 | 삭제 → Confirm → API |
+| 8 | 검색 필터 동작 | 검색어 입력 → 필터링 |
+| 9 | 계정 매핑 Drawer | 서버 행 클릭 → Drawer + 계정 목록 |
+| 10 | 계정 추가/삭제 | Drawer 내 계정 추가 → 삭제 |
+
+##### `users.spec.ts` (신규 6개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 사용자 목록 렌더 | 테이블 + 데이터 |
+| 2 | 사용자 생성 모달 | Create → 폼 → Submit |
+| 3 | 사용자 삭제 | Delete → Confirm → API |
+| 4 | 역할 할당 | Tag + Select로 추가 |
+| 5 | 역할 제거 | Tag 닫기 → API |
+| 6 | MFA 상태 배지 | TOTP/Email/None 배지 |
+
+##### `roles.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 역할 목록 렌더 | 테이블 + 데이터 |
+| 2 | 역할 생성 | Create Modal → Submit |
+| 3 | 역할 삭제 | Delete → Confirm |
+| 4 | 권한 추가 | Permission Modal → resource:action |
+| 5 | 권한 제거 | 항목 삭제 |
+
+##### `terminal.spec.ts` (신규 4개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 서버/계정 선택 폼 렌더 | 드롭다운 + 프로토콜 선택 |
+| 2 | 세션 생성 → 탭 추가 | Connect → 새 터미널 탭 |
+| 3 | 복수 탭 전환 | 탭 2개 → 전환 |
+| 4 | 탭 닫기 | X 버튼 → 탭 제거 |
+
+> Note: Xterm.js WebSocket은 mock 불가 → 세션 생성 API + 탭 UI까지만 테스트
+
+##### `rdp.spec.ts` (신규 3개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 서버 선택 폼 렌더 | RDP 서버 목록 + Connect |
+| 2 | 세션 생성 요청 | Connect → proxy/session API |
+| 3 | Disconnect 버튼 | 세션 활성 시 버튼 표시 |
+
+> Note: Guacamole canvas는 WebSocket 의존 → UI + API 호출까지만 테스트
+
+##### `logs.spec.ts` 확장 (기존 4 + 신규 5 = 9개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 5 | Access Log 데이터 표시 | 로그 행 렌더링 |
+| 6 | Command Log 탭 전환 | 탭 → Command Logs API |
+| 7 | 날짜 범위 필터 | DatePicker → 필터 API |
+| 8 | 페이지네이션 | 2페이지 → offset API |
+| 9 | CSV 내보내기 | Export → 다운로드 트리거 |
+
+#### 구현 Phase 3: F2 (강화) 기능 테스트
+
+##### `recordings.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 녹화 목록 렌더 | 테이블 + 항목 |
+| 2 | 검색/필터 | 세션 ID/사용자 필터 |
+| 3 | SSH 재생 → AsciiPlayer | .cast → AsciiPlayer |
+| 4 | RDP 재생 → GuacPlayer | 기타 → GuacPlayer |
+| 5 | 재생 컨트롤 | Play/Pause, 속도 버튼 |
+
+##### `session-monitor.spec.ts` (신규 4개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 활성 세션 목록 | 세션 테이블 |
+| 2 | 강제 종료 | Kill → Confirm → DELETE API |
+| 3 | 세션 미러 Drawer | 행 클릭 → Mirror Drawer |
+| 4 | 빈 세션 상태 | 0개 → Empty |
+
+##### `command-filters.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 필터 목록 렌더 | whitelist/blacklist 표시 |
+| 2 | 필터 생성 | Create → 패턴/타입 → Submit |
+| 3 | 필터 수정 | Edit → Submit |
+| 4 | 필터 삭제 | Delete → Confirm |
+| 5 | 패턴 테스트 | 명령어 → Test → 결과 |
+
+##### `escalations.spec.ts` (신규 4개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 탭 분류 렌더 | pending/approved/denied/all |
+| 2 | 승인 Modal | Approve → 시간+사유 → Submit |
+| 3 | 거부 Modal | Deny → 사유 → Submit |
+| 4 | 빈 상태 | Empty 표시 |
+
+##### `file-browser.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 서버 → 디렉터리 목록 | ls API → 파일/폴더 테이블 |
+| 2 | 디렉터리 탐색 | 폴더 클릭 → Breadcrumb + 하위 목록 |
+| 3 | 파일 다운로드 | Download 버튼 |
+| 4 | 파일 업로드 영역 | Upload Dragger |
+| 5 | 전송 로그 탭 | Logs 탭 → 이력 |
+
+##### `alerts.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 알림 규칙 목록 | 규칙 테이블 |
+| 2 | 규칙 생성 | 이벤트/채널/대상 → Submit |
+| 3 | 규칙 삭제 | Delete → Confirm |
+| 4 | 알림 이력 탭 | History 탭 → 이력 테이블 |
+| 5 | 이력 필터 | 이벤트 타입별 필터 |
+
+#### 구현 Phase 4: F3 (엔터프라이즈) 기능 테스트
+
+##### `sso-settings.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 프로바이더 목록 | LDAP/SAML/OIDC 목록 |
+| 2 | 프로바이더 생성 | 타입 + config → Submit |
+| 3 | 프로바이더 수정 | Edit → Submit |
+| 4 | 프로바이더 삭제 | Delete → Confirm |
+| 5 | 타입별 폼 분기 | LDAP/SAML/OIDC 각 필드 |
+
+##### `approvals.spec.ts` (신규 6개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 승인 대기열 (관리자) | Pending 테이블 |
+| 2 | 요청 생성 | 서버/사유 → Submit |
+| 3 | 승인 처리 | Approve → 기간+사유 |
+| 4 | 거부 처리 | Deny → 사유 |
+| 5 | 내 요청 목록 | My Requests 탭 |
+| 6 | 상태 타임라인 | 상태 변경 이력 |
+
+##### `vault.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 시크릿 목록 | 마스킹된 테이블 |
+| 2 | 시크릿 생성 | name/value → Submit |
+| 3 | 시크릿 삭제 | Delete → Confirm |
+| 4 | 마스터 키 로테이션 | Rotate → Confirm → API |
+| 5 | 교체 스케줄 목록 | Rotation Schedules |
+
+##### `reports.spec.ts` (신규 4개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 리포트 목록 | 일간/주간/월간 테이블 |
+| 2 | 즉시 생성 | type+format → API |
+| 3 | PDF 다운로드 | Download 트리거 |
+| 4 | 빈 상태 | Empty |
+
+##### `siem-settings.spec.ts` (신규 3개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 설정 폼 렌더 | ES hosts, 인증 필드 |
+| 2 | 설정 저장 | Save → PUT API |
+| 3 | 연동 상태 표시 | configured → 배지 |
+
+#### 구현 Phase 5: 크로스커팅 테스트
+
+##### `navigation.spec.ts` (신규 5개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 사이드바 전체 메뉴 (admin) | 모든 메뉴 표시 |
+| 2 | 사이드바 접기/펼치기 | collapse 토글 |
+| 3 | 각 메뉴 → URL 이동 | 전체 메뉴 네비게이션 |
+| 4 | viewer 시 admin 메뉴 숨김 | admin 전용 비표시 |
+| 5 | 헤더 사용자 드롭다운 | 프로필 + 로그아웃 |
+
+##### `auth-guard.spec.ts` (신규 4개)
+
+| # | 시나리오 | 검증 |
+|---|---------|------|
+| 1 | 미인증 → /login | 토큰 없이 /dashboard → /login |
+| 2 | 토큰 만료 → 리프레시 | me 401 → refresh → 재진입 |
+| 3 | viewer → /users 차단 | 권한 없는 경로 → 리다이렉트 |
+| 4 | 로그아웃 → /login | 토큰 삭제 + 상태 초기화 |
+
+#### 테스트 수 요약
+
+| Phase | 영역 | 신규 | 확장 | 소계 |
+|-------|------|------|------|------|
+| 2 | F1 MVP | 21 | +18 | 39 |
+| 3 | F2 강화 | 28 | — | 28 |
+| 4 | F3 엔터프라이즈 | 23 | — | 23 |
+| 5 | 크로스커팅 | 9 | — | 9 |
+| | **합계** | **81** | **+18** | **99** |
+
+기존 16개 + 신규 83개 = **총 99개 테스트**
+
+#### 구현 순서
+
+1. **Phase 1**: 인프라 (`mock-data.ts`, `helpers.ts`, `mocks.ts` 확장)
+2. **Phase 2**: F1 기능 (login → mfa → dashboard → servers → users → roles → terminal → rdp → logs)
+3. **Phase 3**: F2 기능 (recordings → session-monitor → command-filters → escalations → file-browser → alerts)
+4. **Phase 4**: F3 기능 (sso → approvals → vault → reports → siem)
+5. **Phase 5**: 크로스커팅 (navigation → auth-guard)
+
+각 Phase 완료 시 `npx playwright test` 전체 통과 확인.
 
 ---
 

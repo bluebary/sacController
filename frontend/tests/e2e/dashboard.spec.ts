@@ -25,4 +25,20 @@ test.describe('Dashboard page', () => {
   test('shows logged-in username in header', async ({ page }) => {
     await expect(page.getByText('testuser')).toBeVisible()
   })
+
+  test('shows statistic cards', async ({ page }) => {
+    await expect(page.locator('.ant-statistic').first()).toBeVisible()
+  })
+
+  test('shows recent access log table', async ({ page }) => {
+    await expect(page.locator('.ant-table').first()).toBeVisible()
+  })
+
+  test('sidebar menu click navigates to servers', async ({ page }) => {
+    await page.route('**/api/assets/groups', (route) =>
+      route.fulfill({ json: { total: 0, items: [] } })
+    )
+    await page.getByText('Servers').first().click()
+    await expect(page).toHaveURL(/servers/)
+  })
 })
