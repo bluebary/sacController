@@ -26,8 +26,9 @@ def _get_keys() -> tuple[PrivateKeyTypes, Any]:
         return _private_key, _public_key
 
     if settings.jwt_private_key:
+        pem_str = settings.jwt_private_key.replace("\\n", "\n")
         _private_key = serialization.load_pem_private_key(
-            settings.jwt_private_key.encode(),
+            pem_str.encode(),
             password=None,
         )
         _public_key = _private_key.public_key()

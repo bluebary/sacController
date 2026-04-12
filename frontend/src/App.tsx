@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ConfigProvider } from 'antd'
+import { App as AntdApp, ConfigProvider, Result, Button } from 'antd'
+import { setMessageInstance } from './utils/message'
 import { useAuthStore } from './stores/authStore'
 import MainLayout from './components/layout/MainLayout'
 import LoginPage from './pages/Login'
@@ -24,6 +25,7 @@ import SsoSettingsPage from './pages/admin/SsoSettings'
 import VaultPage from './pages/admin/Vault'
 import ReportsPage from './pages/admin/Reports'
 import SiemSettingsPage from './pages/admin/SiemSettings'
+import React from 'react'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,13 +33,55 @@ const queryClient = new QueryClient({
   },
 })
 
+// Simple minimal ErrorBoundary
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props)
+    this.state = { error: null }
+  }
+  static getDerivedStateFromError(error: Error) { return { error } }
+  render() {
+    if (this.state.error) {
+      return (
+        <Result
+          status="error"
+          title="Something went wrong"
+          subTitle={this.state.error.message}
+          extra={<Button type="primary" onClick={() => window.location.reload()}>Reload Page</Button>}
+        />
+      )
+    }
+    return this.props.children
+  }
+}
+
+function GlobalErrorBoundaryRoute({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  return (
+    <ErrorBoundary key={location.pathname}>
+      {children}
+    </ErrorBoundary>
+  )
+}
+
 function ProtectedRoute({ children, adminOnly = false }: { children: React.ReactNode; adminOnly?: boolean }) {
   const { isAuthenticated, user } = useAuthStore()
   if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (adminOnly && user && !user.roles.some((r) => r.name === 'admin')) {
-    return <Navigate to="/dashboard" replace />
+  // Be super resilient to user roles structure
+  if (adminOnly && user) {
+    const roles = Array.isArray(user.roles) ? user.roles : []
+    const isAdmin = roles.some((r: any) => typeof r === 'string' ? r === 'admin' : r?.name === 'admin' || r?.id === 'admin')
+    if (!isAdmin) {
+      return <Navigate to="/dashboard" replace />
+    }
   }
   return <>{children}</>
+}
+
+function MessageInitializer() {
+  const { message } = AntdApp.useApp()
+  useEffect(() => { setMessageInstance(message) }, [message])
+  return null
 }
 
 function AppRoutes() {
@@ -60,24 +104,24 @@ function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="servers" element={<ServersPage />} />
-        <Route path="terminal" element={<TerminalPage />} />
-        <Route path="rdp" element={<RemoteDesktopPage />} />
-        <Route path="logs" element={<LogsPage />} />
-        <Route path="files" element={<FileBrowserPage />} />
-        <Route path="users" element={<ProtectedRoute adminOnly><UsersPage /></ProtectedRoute>} />
-        <Route path="roles" element={<ProtectedRoute adminOnly><RolesPage /></ProtectedRoute>} />
-        <Route path="recordings" element={<ProtectedRoute adminOnly><RecordingsPage /></ProtectedRoute>} />
-        <Route path="sessions" element={<ProtectedRoute adminOnly><SessionMonitorPage /></ProtectedRoute>} />
-        <Route path="command-filters" element={<ProtectedRoute adminOnly><CommandFiltersPage /></ProtectedRoute>} />
-        <Route path="escalations" element={<ProtectedRoute adminOnly><EscalationsPage /></ProtectedRoute>} />
-        <Route path="alerts" element={<ProtectedRoute adminOnly><AlertsPage /></ProtectedRoute>} />
-        <Route path="approvals" element={<ApprovalsPage />} />
-        <Route path="admin/sso" element={<ProtectedRoute adminOnly><SsoSettingsPage /></ProtectedRoute>} />
-        <Route path="admin/vault" element={<ProtectedRoute adminOnly><VaultPage /></ProtectedRoute>} />
-        <Route path="admin/reports" element={<ProtectedRoute adminOnly><ReportsPage /></ProtectedRoute>} />
-        <Route path="admin/siem" element={<ProtectedRoute adminOnly><SiemSettingsPage /></ProtectedRoute>} />
+        <Route path="dashboard" element={<GlobalErrorBoundaryRoute><DashboardPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="servers" element={<GlobalErrorBoundaryRoute><ServersPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="terminal" element={<GlobalErrorBoundaryRoute><TerminalPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="rdp" element={<GlobalErrorBoundaryRoute><RemoteDesktopPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="logs" element={<GlobalErrorBoundaryRoute><LogsPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="files" element={<GlobalErrorBoundaryRoute><FileBrowserPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="users" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><UsersPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="roles" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><RolesPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="recordings" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><RecordingsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="sessions" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><SessionMonitorPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="command-filters" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><CommandFiltersPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="escalations" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><EscalationsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="alerts" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><AlertsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="approvals" element={<GlobalErrorBoundaryRoute><ApprovalsPage /></GlobalErrorBoundaryRoute>} />
+        <Route path="admin/sso" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><SsoSettingsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="admin/vault" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><VaultPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="admin/reports" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><ReportsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
+        <Route path="admin/siem" element={<ProtectedRoute adminOnly><GlobalErrorBoundaryRoute><SiemSettingsPage /></GlobalErrorBoundaryRoute></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
@@ -88,9 +132,12 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ConfigProvider theme={{ token: { colorPrimary: '#1677ff' } }}>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <AntdApp>
+          <MessageInitializer />
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AntdApp>
       </ConfigProvider>
     </QueryClientProvider>
   )

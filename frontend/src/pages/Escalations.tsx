@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useEffect, useState } from 'react'
-import { Button, Card, Form, InputNumber, Modal, Space, Table, Tag, Tabs, Typography, Input, message } from 'antd'
+import { Button, Card, Form, InputNumber, Modal, Space, Table, Tag, Tabs, Typography, Input } from 'antd'
 import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {

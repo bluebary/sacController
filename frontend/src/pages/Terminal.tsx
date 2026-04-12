@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useState } from 'react'
-import { Button, Card, Col, message, Row, Select, Space, Table, Typography } from 'antd'
+import { Button, Card, Col, Row, Select, Space, Table, Typography } from 'antd'
 import { CodeOutlined } from '@ant-design/icons'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { listServers, listAccounts, createSession, type Server } from '../api/servers'

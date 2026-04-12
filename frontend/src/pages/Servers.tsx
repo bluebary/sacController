@@ -1,13 +1,14 @@
+import { message } from '../utils/message'
 import { useState } from 'react'
 import {
-  Button, Card, Drawer, Form, Input, message, Modal, Popconfirm,
+  Button, Card, Drawer, Form, Input, InputNumber, Modal, Popconfirm,
   Select, Space, Table, Tag, Typography,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, ApiOutlined } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   listServers, createServer, updateServer, deleteServer,
-  listAccounts, createAccount, deleteAccount,
+  listAccounts, createAccount, deleteAccount, listGroups,
   type Server, type ServerAccount,
 } from '../api/servers'
 import type { ColumnsType } from 'antd/es/table'
@@ -23,6 +24,11 @@ export default function ServersPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['servers', search],
     queryFn: () => listServers({ search: search || undefined }),
+  })
+
+  const { data: groupsData } = useQuery({
+    queryKey: ['groups'],
+    queryFn: listGroups,
   })
 
   const { data: accountsData } = useQuery({
@@ -147,11 +153,29 @@ export default function ServersPage() {
           <Form.Item name="hostname" label="Hostname" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
+          <Form.Item name="group_id" label="Group">
+            <Select
+              allowClear
+              placeholder="Select a group"
+              options={groupsData?.data.map(g => ({ value: g.id, label: g.name }))}
+            />
+          </Form.Item>
           <Form.Item name="ip_address" label="IP Address" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item name="os_type" label="OS Type">
-            <Select options={[{ value: 'linux' }, { value: 'windows' }, { value: 'other' }]} />
+          <Form.Item name="port" label="Port" rules={[{ required: true }]}>
+            <InputNumber min={1} max={65535} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="protocol" label="Protocol" rules={[{ required: true }]}>
+            <Select options={[{ value: 'ssh', label: 'SSH' }, { value: 'telnet', label: 'Telnet' }, { value: 'rdp', label: 'RDP' }]} />
+          </Form.Item>
+          <Form.Item name="os_type" label="OS Type" rules={[{ required: true }]}>
+            <Select options={[
+              { value: 'linux', label: 'Linux' },
+              { value: 'windows', label: 'Windows' },
+              { value: 'unix', label: 'Unix' },
+              { value: 'etc', label: 'Etc' }
+            ]} />
           </Form.Item>
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={2} />
@@ -163,7 +187,7 @@ export default function ServersPage() {
         title="Server Accounts"
         open={accountDrawer.open}
         onClose={() => setAccountDrawer({ open: false })}
-        width={480}
+        size="large"
       >
         <Form form={accountForm} layout="inline" style={{ marginBottom: 16 }}
           onFinish={(vals) => createAccountMut.mutate({ serverId: accountDrawer.serverId!, data: vals })}>

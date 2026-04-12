@@ -1,5 +1,6 @@
+import { message } from '../../utils/message'
 import { useEffect } from 'react'
-import { Button, Card, Form, Input, Space, Tag, Typography, message } from 'antd'
+import { Button, Card, Form, Input, Space, Tag, Typography } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { getSiemConfig, updateSiemConfig, type SIEMConfig } from '../../api/siem'

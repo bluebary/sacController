@@ -1,5 +1,6 @@
+import { message } from '../../utils/message'
 import { useState } from 'react'
-import { Button, Card, Modal, Select, Space, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Modal, Select, Space, Table, Tag, Typography } from 'antd'
 import { DownloadOutlined, PlusOutlined } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listReports, generateReport, downloadReportUrl, type AuditReport } from '../../api/reports'

@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useEffect, useRef, useState } from 'react'
-import { Button, Card, Drawer, Popconfirm, Space, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Drawer, Popconfirm, Space, Table, Tag, Typography } from 'antd'
 import { EyeOutlined, StopOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listActiveSessions, forceKillSession, type ActiveSession } from '../api/sessions'

@@ -1,6 +1,7 @@
+import { message } from '../utils/message'
 import { useState } from 'react'
 import {
-  Badge, Button, Card, Form, Input, message, Modal, Popconfirm,
+  Badge, Button, Card, Form, Input, Modal, Popconfirm,
   Select, Space, Table, Tag, Typography,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'

@@ -11,6 +11,13 @@ class UserCreate(BaseModel):
     mfa_email_enabled: bool = False
 
 
+class RoleSimple(BaseModel):
+    id: uuid.UUID
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
 class UserResponse(BaseModel):
     id: uuid.UUID
     username: str
@@ -19,6 +26,7 @@ class UserResponse(BaseModel):
     mfa_totp_enabled: bool
     mfa_email_enabled: bool
     created_at: datetime
+    roles: list[RoleSimple] = []
 
     model_config = {"from_attributes": True}
 

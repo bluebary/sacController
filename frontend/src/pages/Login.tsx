@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useEffect, useState } from 'react'
-import { Button, Card, Divider, Form, Input, message, Space, Typography } from 'antd'
+import { Button, Card, Divider, Form, Input, Space, Typography } from 'antd'
 import { useNavigate, useSearchParams } from 'react-router'
 import { login, verifyMfaTotp, verifyMfaEmail, sendEmailCode, type MfaSessionResponse } from '../api/auth'
 import { listSSOProviders, ldapLogin, getOidcAuthUrl, oidcCallback, type SSOProvider } from '../api/sso'

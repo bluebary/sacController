@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useState } from 'react'
-import { Alert, Breadcrumb, Button, Card, Progress, Select, Space, Table, Tabs, Tag, Typography, Upload, message } from 'antd'
+import { Alert, Breadcrumb, Button, Card, Progress, Select, Space, Table, Tabs, Tag, Typography, Upload } from 'antd'
 import { DownloadOutlined, FolderOutlined, FileOutlined, UploadOutlined } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listFiles, uploadFile, downloadFileUrl, listTransferLogs, type FileEntry, type TransferLog } from '../api/sftp'

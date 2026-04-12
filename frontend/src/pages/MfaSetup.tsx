@@ -1,5 +1,6 @@
+import { message } from '../utils/message'
 import { useState } from 'react'
-import { Button, Card, Form, Input, message, Steps, Typography } from 'antd'
+import { Button, Card, Form, Input, Steps, Typography } from 'antd'
 import { useNavigate } from 'react-router'
 import { setupTotp, verifyTotpSetup } from '../api/auth'
 

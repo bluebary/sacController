@@ -1,11 +1,14 @@
 # Oracle Cloud VM 전용 테스트 환경
 # 접속: ssh oracle → 프로젝트 디렉터리에서 아래 명령 실행
 #
-# 기본 기동 (상시, ~224MB): docker compose -f docker/docker-compose.test.yml up -d
+# 기본 기동 (상시, ~256MB): docker compose -f docker/docker-compose.test.yml up -d
 # guacd 추가:              docker compose -f docker/docker-compose.test.yml --profile proxy up -d guacd-test
 # openldap 추가:           docker compose -f docker/docker-compose.test.yml --profile sso up -d openldap-test
 # 전체:                    docker compose -f docker/docker-compose.test.yml --profile proxy --profile sso up -d
 # 중지:                    docker compose -f docker/docker-compose.test.yml --profile proxy --profile sso down
+#
+# linux-target 직접 접속:  docker exec -it linux-target bash
+#                          또는 ssh testuser@localhost -p 13322 (password: testpassword)
 
 services:
 
@@ -66,6 +69,34 @@ services:
     networks:
       - sac-test-network
     restart: unless-stopped
+
+  linux-target:
+    image: ubuntu:22.04
+    container_name: linux-target
+    command: >
+      bash -c "
+        apt-get update -qq &&
+        apt-get install -y --no-install-recommends openssh-server sudo curl wget vim less procps net-tools &&
+        mkdir -p /run/sshd &&
+        useradd -m -s /bin/bash testuser &&
+        echo 'testuser:testpassword' | chpasswd &&
+        echo 'testuser ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers &&
+        sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config &&
+        sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config &&
+        /usr/sbin/sshd -D
+      "
+    ports:
+      - "13322:22"
+    mem_limit: 128m
+    networks:
+      - sac-test-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "ss -tlnp | grep ':22'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   # === 필요 시만 가동 (프로필 분리) ===
 

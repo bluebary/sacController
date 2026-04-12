@@ -25,7 +25,7 @@ export default function SessionQuickViewDrawer({ entry, open, onClose, onPlay }:
     <Drawer
       open={open}
       onClose={onClose}
-      width={480}
+      size="large"
       placement="right"
       styles={{ body: { background: 'var(--slate-900)', padding: 16 }, header: { background: 'var(--slate-900)', borderBottom: '1px solid var(--slate-700)' } }}
       title={

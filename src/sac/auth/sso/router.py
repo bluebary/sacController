@@ -65,7 +65,6 @@ class ProviderUpdate(BaseModel):
 
 @router.get("/providers", response_model=list[ProviderOut])
 async def list_providers(
-    current_user: User = Depends(require_roles("admin")),
     db: AsyncSession = Depends(get_db),
 ) -> list[SSOProvider]:
     result = await db.execute(select(SSOProvider).order_by(SSOProvider.created_at))

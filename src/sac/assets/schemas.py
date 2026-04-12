@@ -36,8 +36,9 @@ class ServerCreate(BaseModel):
     hostname: str
     ip_address: str
     port: int
-    os_type: Literal["linux", "windows", "other"]
+    os_type: Literal["linux", "windows", "unix", "etc"]
     protocol: Literal["ssh", "telnet", "rdp"]
+    description: str | None = None
     group_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] = []
 
@@ -48,6 +49,7 @@ class ServerUpdate(BaseModel):
     port: int | None = None
     os_type: str | None = None
     protocol: str | None = None
+    description: str | None = None
     group_id: uuid.UUID | None = None
     tag_ids: list[uuid.UUID] | None = None
 
@@ -59,6 +61,7 @@ class ServerResponse(BaseModel):
     port: int
     os_type: str
     protocol: str
+    description: str | None
     status: str
     group_id: uuid.UUID | None
     tags: list[TagResponse]

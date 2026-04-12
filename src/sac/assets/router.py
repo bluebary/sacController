@@ -93,13 +93,14 @@ async def create_server(
     return ServerResponse.model_validate(server)
 
 
-@router.get("/servers", response_model=list[ServerResponse])
+@router.get("/servers")
 async def list_servers(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_permission("server", "read")),
-) -> list[ServerResponse]:
+) -> dict:
     servers = await service.get_servers(db)
-    return [ServerResponse.model_validate(s) for s in servers]
+    items = [ServerResponse.model_validate(s) for s in servers]
+    return {"total": len(items), "items": [s.model_dump() for s in items]}
 
 
 @router.get("/servers/{server_id}", response_model=ServerResponse)
