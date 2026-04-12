@@ -63,6 +63,7 @@ async def rotate_account_password(db: AsyncSession, schedule: RotationSchedule) 
                     raise RuntimeError("Failed to change password on remote host")
 
         account.encrypted_credential = encrypt_secret(new_password)
+        account.credential_updated_at = datetime.now(timezone.utc)
         schedule.last_rotated = datetime.now(timezone.utc)
         schedule.next_rotation = datetime.now(timezone.utc) + timedelta(days=schedule.interval_days)
         await db.commit()

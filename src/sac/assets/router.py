@@ -1,7 +1,7 @@
 import asyncio
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sac.assets import service
@@ -12,6 +12,7 @@ from sac.assets.schemas import (
     ServerCreate,
     ServerGroupCreate,
     ServerGroupResponse,
+    ServerImportResponse,
     ServerResponse,
     ServerUpdate,
     TagCreate,
@@ -81,6 +82,25 @@ async def delete_tag(
 ) -> None:
     if not await service.delete_tag(db, tag_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tag not found")
+
+
+@router.post("/servers/import", response_model=ServerImportResponse, status_code=status.HTTP_200_OK)
+async def import_servers(
+    file: UploadFile,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_permission("server", "write")),
+) -> ServerImportResponse:
+    if not file.filename:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No file provided")
+    ext = file.filename.rsplit(".", 1)[-1].lower()
+    if ext not in ("json", "csv", "xlsx"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported file type. Use json, csv, or xlsx.")
+    content = await file.read()
+    try:
+        created, errors = await service.import_servers(db, content, file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    return ServerImportResponse(total=created + len(errors), created=created, errors=errors)
 
 
 @router.post("/servers", response_model=ServerResponse, status_code=status.HTTP_201_CREATED)

@@ -1,7 +1,11 @@
 import base64
+import csv
+import io
+import json
 import uuid
 from datetime import datetime, timezone
 
+import openpyxl
 from cryptography.fernet import Fernet
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -154,12 +158,20 @@ async def delete_server(db: AsyncSession, server_id: uuid.UUID) -> bool:
 
 
 async def create_server_account(db: AsyncSession, data: ServerAccountCreate) -> ServerAccount:
-    encrypted = encrypt_credential(data.credential)
+    if data.auth_type == "vault":
+        encrypted = ""
+        vault_secret_id = data.vault_secret_id
+    else:
+        encrypted = encrypt_credential(data.credential or "")
+        vault_secret_id = None
+
     account = ServerAccount(
         server_id=data.server_id,
         username=data.username,
         auth_type=data.auth_type,
         encrypted_credential=encrypted,
+        vault_secret_id=vault_secret_id,
+        credential_updated_at=datetime.now(timezone.utc),
     )
     db.add(account)
     await db.commit()
@@ -184,6 +196,106 @@ async def delete_server_account(db: AsyncSession, account_id: uuid.UUID) -> bool
     await db.delete(account)
     await db.commit()
     return True
+
+
+def _parse_import_rows(content: bytes, filename: str) -> list[dict[str, str]]:
+    ext = filename.rsplit(".", 1)[-1].lower()
+    if ext == "json":
+        data = json.loads(content.decode("utf-8"))
+        if not isinstance(data, list):
+            raise ValueError("JSON import must be an array of objects")
+        return data
+    if ext == "csv":
+        text = content.decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(text))
+        return list(reader)
+    if ext == "xlsx":
+        wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+        ws = wb.active
+        rows = list(ws.iter_rows(values_only=True))
+        if not rows:
+            return []
+        headers = [str(h).strip() if h is not None else "" for h in rows[0]]
+        return [dict(zip(headers, (str(v) if v is not None else "" for v in row))) for row in rows[1:]]
+    raise ValueError(f"Unsupported file format: .{ext}. Use json, csv, or xlsx.")
+
+
+async def _get_or_create_group(db: AsyncSession, name: str) -> ServerGroup:
+    result = await db.execute(select(ServerGroup).where(ServerGroup.name == name))
+    group = result.scalar_one_or_none()
+    if group is None:
+        group = ServerGroup(name=name)
+        db.add(group)
+        await db.flush()
+    return group
+
+
+async def _get_or_create_tag(db: AsyncSession, name: str) -> Tag:
+    result = await db.execute(select(Tag).where(Tag.name == name))
+    tag = result.scalar_one_or_none()
+    if tag is None:
+        tag = Tag(name=name)
+        db.add(tag)
+        await db.flush()
+    return tag
+
+
+async def import_servers(db: AsyncSession, content: bytes, filename: str) -> tuple[int, list[str]]:
+    rows = _parse_import_rows(content, filename)
+    errors: list[str] = []
+    servers: list[Server] = []
+
+    for idx, row in enumerate(rows, start=1):
+        try:
+            hostname = str(row.get("hostname", "")).strip()
+            ip_address = str(row.get("ip_address", "")).strip()
+            port_raw = str(row.get("port", "22")).strip()
+            os_type = str(row.get("os_type", "")).strip().lower()
+            protocol = str(row.get("protocol", "")).strip().lower()
+
+            if not hostname or not ip_address:
+                raise ValueError("hostname and ip_address are required")
+            if os_type not in ("linux", "windows", "unix", "etc"):
+                raise ValueError(f"os_type must be one of linux/windows/unix/etc, got '{os_type}'")
+            if protocol not in ("ssh", "telnet", "rdp"):
+                raise ValueError(f"protocol must be one of ssh/telnet/rdp, got '{protocol}'")
+
+            port = int(port_raw)
+            description = str(row.get("description", "")).strip() or None
+
+            group_id = None
+            group_name = str(row.get("group_name", "")).strip()
+            if group_name:
+                group = await _get_or_create_group(db, group_name)
+                group_id = group.id
+
+            tag_names_raw = str(row.get("tag_names", "")).strip()
+            tags: list[Tag] = []
+            if tag_names_raw:
+                for t in tag_names_raw.split(","):
+                    t = t.strip()
+                    if t:
+                        tags.append(await _get_or_create_tag(db, t))
+
+            server = Server(
+                hostname=hostname,
+                ip_address=ip_address,
+                port=port,
+                os_type=os_type,
+                protocol=protocol,
+                description=description,
+                group_id=group_id,
+                tags=tags,
+            )
+            servers.append(server)
+        except Exception as exc:
+            errors.append(f"Row {idx}: {exc}")
+
+    if servers:
+        db.add_all(servers)
+        await db.commit()
+
+    return len(servers), errors
 
 
 async def assign_user_accounts(

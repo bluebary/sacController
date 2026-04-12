@@ -12,6 +12,7 @@ from sac.core.database import Base
 
 if TYPE_CHECKING:
     from sac.auth.models import User
+    from sac.vault.models import VaultSecret
 
 server_tags = Table(
     "server_tags",
@@ -79,8 +80,11 @@ class ServerAccount(Base):
     server_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("servers.id", ondelete="CASCADE"), nullable=False)
     username: Mapped[str] = mapped_column(String(128), nullable=False)
     auth_type: Mapped[str] = mapped_column(String(16), nullable=False)
-    encrypted_credential: Mapped[str] = mapped_column(Text, nullable=False)
+    encrypted_credential: Mapped[str] = mapped_column(Text, nullable=True, default="")
+    vault_secret_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("vault_secrets.id", ondelete="SET NULL"), nullable=True)
+    credential_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
 
     server: Mapped[Server] = relationship("Server", back_populates="accounts")
     users: Mapped[list[User]] = relationship("User", secondary=user_server_accounts)
+    vault_secret: Mapped[VaultSecret | None] = relationship("VaultSecret", lazy="selectin")

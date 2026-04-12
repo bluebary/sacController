@@ -4,8 +4,8 @@ import uuid
 import asyncssh
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from sac.assets.service import decrypt_credential
 from sac.audit import service as audit_service
+from sac.proxy.credential import resolve_credential
 from sac.core.database import async_session
 from sac.policy.command_filter import FilterAction, evaluate_command
 from sac.proxy.auth import verify_ws_auth
@@ -110,7 +110,7 @@ async def ssh_proxy(
             pass
         return
 
-    credential = decrypt_credential(account.encrypted_credential)
+    credential = await resolve_credential(account)
     connect_kwargs: dict[str, object] = {
         "host": server.ip_address,
         "port": server.port,

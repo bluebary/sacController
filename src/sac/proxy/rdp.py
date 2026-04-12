@@ -3,8 +3,8 @@ import uuid
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from sac.assets.service import decrypt_credential
 from sac.audit import service as audit_service
+from sac.proxy.credential import resolve_credential
 from sac.config import settings
 from sac.proxy.auth import verify_ws_auth
 from sac.proxy.guacamole import GuacamoleClient, GuacamoleInstruction
@@ -69,7 +69,7 @@ async def rdp_proxy(
             pass
         return
 
-    credential = decrypt_credential(account.encrypted_credential)
+    credential = await resolve_credential(account)
 
     session = await create_session(
         protocol="rdp",

@@ -3,7 +3,6 @@ import uuid
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from sac.assets.service import decrypt_credential
 from sac.audit import service as audit_service
 from sac.core.database import async_session
 from sac.policy.command_filter import evaluate_command

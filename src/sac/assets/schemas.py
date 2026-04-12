@@ -2,7 +2,8 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
+from typing_extensions import Self
 
 
 class ServerGroupCreate(BaseModel):
@@ -73,8 +74,19 @@ class ServerResponse(BaseModel):
 class ServerAccountCreate(BaseModel):
     server_id: uuid.UUID
     username: str
-    auth_type: Literal["password", "key"]
-    credential: str
+    auth_type: Literal["password", "key", "vault"]
+    credential: str | None = None
+    vault_secret_id: uuid.UUID | None = None
+
+    @model_validator(mode="after")
+    def validate_credential_or_vault(self) -> Self:
+        if self.auth_type == "vault":
+            if self.vault_secret_id is None:
+                raise ValueError("vault_secret_id is required when auth_type is 'vault'")
+        else:
+            if not self.credential:
+                raise ValueError("credential is required when auth_type is 'password' or 'key'")
+        return self
 
 
 class ServerAccountResponse(BaseModel):
@@ -82,9 +94,17 @@ class ServerAccountResponse(BaseModel):
     server_id: uuid.UUID
     username: str
     auth_type: str
+    vault_secret_id: uuid.UUID | None
+    credential_updated_at: datetime | None
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class ServerImportResponse(BaseModel):
+    total: int
+    created: int
+    errors: list[str]
 
 
 class UserAccountMappingRequest(BaseModel):
