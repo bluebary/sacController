@@ -7,18 +7,18 @@ SSH/Telnet(CLI) 및 RDP(GUI) 접속을 웹 브라우저에서 통합 제공하�
 
 ## 기술 스택
 
-| 계층 | 기술 |
-|------|------|
-| Backend | Python (FastAPI) |
-| Frontend | React + TypeScript (Vite, Ant Design 5, TanStack Query, Zustand) |
-| Database | PostgreSQL |
-| Cache | Redis |
-| WebRDP 엔진 | Apache Guacamole (`guacd` 데몬만 사용, 별도 컨테이너) |
+| 계층          | 기술                                                               |
+| ------------- | ------------------------------------------------------------------ |
+| Backend       | Python (FastAPI)                                                   |
+| Frontend      | React + TypeScript (Vite, Ant Design 5, TanStack Query, Zustand)   |
+| Database      | PostgreSQL                                                         |
+| Cache         | Redis                                                              |
+| WebRDP 엔진   | Apache Guacamole (`guacd` 데몬만 사용, 별도 컨테이너)              |
 | WebSSH/Telnet | Python(paramiko/telnetlib) + WebSocket, 브라우저 렌더링은 Xterm.js |
-| 세션 녹화 | Guacamole Video / asciinema |
-| 인증 | OIDC / SAML / MFA |
-| 배포 | Docker Compose / K8s |
-| 패키지 관리 | **uv** (전용) |
+| 세션 녹화     | Guacamole Video / asciinema                                        |
+| 인증          | OIDC / SAML / MFA                                                  |
+| 배포          | Docker Compose / K8s                                               |
+| 패키지 관리   | **uv** (전용)                                                      |
 
 > **Apache Guacamole 사용 범위**
 > - `guacd` (C 데몬): RDP/VNC 프로토콜 변환 → 별도 컨테이너로 사용
@@ -29,14 +29,14 @@ SSH/Telnet(CLI) 및 RDP(GUI) 접속을 웹 브라우저에서 통합 제공하�
 
 > **모든 패키지 관리는 반드시 `uv`만 사용. `pip`, `pip-tools`, `poetry`, `conda` 등 사용 금지.**
 
-| 작업 | 명령어 |
-|------|--------|
-| 가상환경 생성 및 동기화 | `uv sync` |
-| 패키지 추가 (런타임) | `uv add <package>` |
-| 패키지 추가 (개발용) | `uv add --dev <package>` |
-| 패키지 제거 | `uv remove <package>` |
-| 스크립트 실행 | `uv run <script.py>` |
-| lock 파일 갱신 | `uv lock` |
+| 작업                    | 명령어                   |
+| ----------------------- | ------------------------ |
+| 가상환경 생성 및 동기화 | `uv sync`                |
+| 패키지 추가 (런타임)    | `uv add <package>`       |
+| 패키지 추가 (개발용)    | `uv add --dev <package>` |
+| 패키지 제거             | `uv remove <package>`    |
+| 스크립트 실행           | `uv run <script.py>`     |
+| lock 파일 갱신          | `uv lock`                |
 
 - 의존성 정의는 `pyproject.toml`에서만 관리, `requirements.txt` 생성 금지
 - `.venv` 디렉터리는 Git에 포함하지 않음
@@ -103,6 +103,7 @@ SSH/Telnet(CLI) 및 RDP(GUI) 접속을 웹 브라우저에서 통합 제공하�
 - 외부 클라우드에 백엔드용 별도 Test서버 마련
 - ssh oracle 명령어로 접속 가능
 - frontend는 local에서 직접 구동
+- backend서버는 rsync를 통해서 소스 변경사항을 반영
 
 ## 컴플라이언스 참고
 

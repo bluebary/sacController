@@ -2,15 +2,16 @@ import { message } from '../utils/message'
 import { useState } from 'react'
 import {
   Button, Card, Drawer, Form, Input, InputNumber, Modal, Popconfirm,
-  Select, Space, Table, Tag, Typography,
+  Select, Space, Table, Tag, Typography, Upload,
 } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, ApiOutlined } from '@ant-design/icons'
+import { PlusOutlined, EditOutlined, DeleteOutlined, ApiOutlined, UploadOutlined } from '@ant-design/icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   listServers, createServer, updateServer, deleteServer,
-  listAccounts, createAccount, deleteAccount, listGroups,
+  listAccounts, createAccount, deleteAccount, listGroups, importServers,
   type Server, type ServerAccount,
 } from '../api/servers'
+import { listSecrets } from '../api/vault'
 import type { ColumnsType } from 'antd/es/table'
 
 export default function ServersPage() {
@@ -18,6 +19,7 @@ export default function ServersPage() {
   const [search, setSearch] = useState('')
   const [serverModal, setServerModal] = useState<{ open: boolean; record?: Server }>({ open: false })
   const [accountDrawer, setAccountDrawer] = useState<{ open: boolean; serverId?: string }>({ open: false })
+  const [importModal, setImportModal] = useState(false)
   const [serverForm] = Form.useForm()
   const [accountForm] = Form.useForm()
 
@@ -35,6 +37,11 @@ export default function ServersPage() {
     queryKey: ['accounts', accountDrawer.serverId],
     queryFn: () => listAccounts(accountDrawer.serverId!),
     enabled: !!accountDrawer.serverId,
+  })
+
+  const { data: vaultSecretsData } = useQuery({
+    queryKey: ['vaultSecrets'],
+    queryFn: listSecrets,
   })
 
   const createMut = useMutation({
@@ -62,6 +69,19 @@ export default function ServersPage() {
     onError: () => message.error('Failed to create account'),
   })
 
+  const importServersMut = useMutation({
+    mutationFn: importServers,
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['servers'] })
+      setImportModal(false)
+      message.success(`Imported ${res.data.created} servers. Total errors: ${res.data.errors.length}`)
+      if (res.data.errors.length > 0) {
+        console.error('Import Errors:', res.data.errors)
+      }
+    },
+    onError: () => message.error('Failed to import servers'),
+  })
+
   const deleteAccountMut = useMutation({
     mutationFn: ({ serverId, accountId }: { serverId: string; accountId: string }) =>
       deleteAccount(serverId, accountId),
@@ -73,11 +93,24 @@ export default function ServersPage() {
     setServerModal({ open: true, record })
   }
 
-  const handleServerSubmit = (values: Partial<Server>) => {
+  const handleServerSubmit = (values: Partial<Server> & { port?: number, protocol?: string }) => {
+    let port = 22;
+    let protocol = 'ssh';
+
+    if (values.os_type === 'windows') {
+      port = 3389;
+      protocol = 'rdp';
+    } else if (values.os_type === 'unix') {
+      port = 23;
+      protocol = 'telnet';
+    }
+
+    const payload = { ...values, port, protocol };
+
     if (serverModal.record) {
-      updateMut.mutate({ id: serverModal.record.id, data: values })
+      updateMut.mutate({ id: serverModal.record.id, data: payload })
     } else {
-      createMut.mutate(values)
+      createMut.mutate(payload)
     }
   }
 
@@ -106,6 +139,7 @@ export default function ServersPage() {
   const accountColumns: ColumnsType<ServerAccount> = [
     { title: 'Username', dataIndex: 'username', key: 'username' },
     { title: 'Auth Type', dataIndex: 'auth_type', key: 'auth_type' },
+    { title: 'Last Changed', dataIndex: 'credential_updated_at', key: 'credential_updated_at', render: val => val ? new Date(val).toLocaleString() : '-' },
     {
       title: 'Actions', key: 'actions',
       render: (_, record) => (
@@ -129,6 +163,9 @@ export default function ServersPage() {
             allowClear
             style={{ width: 280 }}
           />
+          <Button icon={<UploadOutlined />} onClick={() => setImportModal(true)}>
+            Import Server
+          </Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => { serverForm.resetFields(); setServerModal({ open: true }) }}>
             Add Server
           </Button>
@@ -141,6 +178,20 @@ export default function ServersPage() {
           pagination={{ total: data?.data.total, pageSize: 20 }}
         />
       </Card>
+
+      <Modal title="Import Servers" open={importModal} onCancel={() => setImportModal(false)} footer={null}>
+        <Typography.Paragraph>JSON, CSV, XLSX 파일을 업로드하여 서버를 일괄 등록합니다.</Typography.Paragraph>
+        <Upload
+          accept=".json,.csv,.xlsx"
+          beforeUpload={(file) => {
+            importServersMut.mutate(file)
+            return false
+          }}
+          showUploadList={false}
+        >
+          <Button icon={<UploadOutlined />} loading={importServersMut.isPending}>Select File</Button>
+        </Upload>
+      </Modal>
 
       <Modal
         title={serverModal.record ? 'Edit Server' : 'Add Server'}
@@ -162,12 +213,6 @@ export default function ServersPage() {
           </Form.Item>
           <Form.Item name="ip_address" label="IP Address" rules={[{ required: true }]}>
             <Input />
-          </Form.Item>
-          <Form.Item name="port" label="Port" rules={[{ required: true }]}>
-            <InputNumber min={1} max={65535} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="protocol" label="Protocol" rules={[{ required: true }]}>
-            <Select options={[{ value: 'ssh', label: 'SSH' }, { value: 'telnet', label: 'Telnet' }, { value: 'rdp', label: 'RDP' }]} />
           </Form.Item>
           <Form.Item name="os_type" label="OS Type" rules={[{ required: true }]}>
             <Select options={[
@@ -195,11 +240,26 @@ export default function ServersPage() {
             <Input placeholder="Username" />
           </Form.Item>
           <Form.Item name="auth_type" rules={[{ required: true }]}>
-            <Select placeholder="Auth type" style={{ width: 100 }}
-              options={[{ value: 'password' }, { value: 'key' }]} />
+            <Select placeholder="Auth type" style={{ width: 120 }}
+              options={[{ value: 'password', label: 'Password' }, { value: 'key', label: 'SSH Key' }, { value: 'vault', label: 'Vault Secret' }]} />
           </Form.Item>
-          <Form.Item name="credential" rules={[{ required: true }]}>
-            <Input.Password placeholder="Password / Key" />
+          <Form.Item noStyle dependencies={['auth_type']}>
+            {({ getFieldValue }) => {
+              const authType = getFieldValue('auth_type')
+              return authType === 'vault' ? (
+                <Form.Item name="vault_secret_id" rules={[{ required: true }]}>
+                  <Select placeholder="Select Vault Secret" style={{ width: 180 }}>
+                    {vaultSecretsData?.data.map(secret => (
+                      <Select.Option key={secret.id} value={secret.id}>{secret.name}</Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              ) : (
+                <Form.Item name="credential" rules={[{ required: true }]}>
+                  <Input.Password placeholder="Password / Key" />
+                </Form.Item>
+              )
+            }}
           </Form.Item>
           <Button type="primary" htmlType="submit" icon={<PlusOutlined />} loading={createAccountMut.isPending}>Add</Button>
         </Form>

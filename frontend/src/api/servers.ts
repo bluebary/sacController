@@ -24,7 +24,15 @@ export interface ServerAccount {
   server_id: string
   username: string
   auth_type: string
+  vault_secret_id: string | null
+  credential_updated_at: string | null
   created_at: string
+}
+
+export interface ServerImportResponse {
+  total: number
+  created: number
+  errors: string[]
 }
 
 export interface SessionCreate {
@@ -60,6 +68,12 @@ export const createAccount = (serverId: string, data: Partial<ServerAccount>) =>
 
 export const deleteAccount = (serverId: string, accountId: string) =>
   client.delete(`/api/assets/servers/${serverId}/accounts/${accountId}`)
+
+export const importServers = (file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return client.post<ServerImportResponse>('/api/assets/servers/import', formData)
+}
 
 export const createSession = (data: SessionCreate) =>
   client.post<SessionOut>('/api/proxy/session', data)
